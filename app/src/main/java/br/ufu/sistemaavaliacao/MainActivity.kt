@@ -1,3 +1,4 @@
+
 package br.ufu.sistemaavaliacao
 
 import android.os.Bundle
@@ -11,12 +12,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import br.ufu.sistemaavaliacao.data.remote.FirestoreTest
 import br.ufu.sistemaavaliacao.ui.theme.SistemaAvaliacaoTheme
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
+
+        // Testa a leitura do Cloud Firestore
+        FirestoreTest.testarConexao()
+
         setContent {
             SistemaAvaliacaoTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
