@@ -1,7 +1,7 @@
-
 package br.ufu.sistemaavaliacao
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -12,8 +12,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import br.ufu.sistemaavaliacao.data.remote.FirestoreTest
+import androidx.lifecycle.lifecycleScope
+import br.ufu.sistemaavaliacao.data.remote.FirestoreSeeder
+import br.ufu.sistemaavaliacao.data.repository.DecisionRepository
 import br.ufu.sistemaavaliacao.ui.theme.SistemaAvaliacaoTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -22,8 +25,26 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
 
-        // Testa a leitura do Cloud Firestore
-        FirestoreTest.testarConexao()
+        // 1. Popula o banco caso ainda esteja vazio e valida a leitura pelo DecisionRepository
+        lifecycleScope.launch {
+            FirestoreSeeder.popularBancoSeNecessario()
+
+            val repository = DecisionRepository()
+            repository.carregarDadosCategoria("notebooks").onSuccess { data ->
+                Log.d("FIREBASE_VALIDACAO", "Categoria: ${data.categoria.nome} | Critérios: ${data.criterios.size} | Produtos: ${data.produtos.size}")
+                data.produtos.forEach { prod ->
+                    Log.d("FIREBASE_VALIDACAO", "  -> ${prod.nome}: ${prod.valores}")
+                }
+            }.onFailure { erro ->
+                Log.e("FIREBASE_VALIDACAO", "Erro ao carregar notebooks", erro)
+            }
+
+            repository.carregarDadosCategoria("smartphones").onSuccess { data ->
+                Log.d("FIREBASE_VALIDACAO", "Categoria: ${data.categoria.nome} | Critérios: ${data.criterios.size} | Produtos: ${data.produtos.size}")
+            }.onFailure { erro ->
+                Log.e("FIREBASE_VALIDACAO", "Erro ao carregar smartphones", erro)
+            }
+        }
 
         setContent {
             SistemaAvaliacaoTheme {
