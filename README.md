@@ -23,3 +23,17 @@ O acesso ao Cloud Firestore exige `app/google-services.json` (do projeto Firebas
 ./gradlew testDebugUnitTest        # testes JVM (não precisam de google-services.json)
 ./gradlew connectedDebugAndroidTest  # instrumentados (precisam de emulador/dispositivo)
 ```
+
+## Estrutura de pacotes
+
+Pacote base `br.ufu.sistemaavaliacao` (`app/src/main/java/...`):
+
+- `domain/`: Kotlin puro (sem Android/Firebase). `MatrizDecisao`, `TipoCriterio`.
+  - `domain/ahp/`: `AhpEngine` (pesos, λmax, CI, RC) e `MatrizComparacao`.
+  - `domain/topsis/`: `TopsisEngine` e `RankingBuilder`.
+- `data/`: acesso a dados.
+  - `data/model/`: modelos do Firestore (`Categoria`, `Criterio`, `Produto`).
+  - `data/remote/`: `FirestoreProvider` e `FirestoreSeeder`.
+  - `data/repository/`: `DecisionDataSource` (interface) e `DecisionRepository` (Firestore).
+- `viewmodel/`: `UiState`, `CategoryViewModel`, `ProductDetailViewModel` e `DecisionViewModel`.
+- `ui/theme/`: tema Material 3. As telas e a navegação ainda não foram implementadas.
