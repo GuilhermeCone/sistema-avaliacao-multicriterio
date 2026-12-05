@@ -161,6 +161,22 @@ class DecisionViewModelAhpTest {
     }
 
     @Test
+    fun `parMaisInconsistente so existe quando o RC bloqueia`() {
+        val vm = criarVm()
+        vm.iniciarEAguardar()
+        assertEquals(null, vm.atual().parMaisInconsistente)
+        vm.definirJulgamento(0, 1, 9.0); vm.definirJulgamento(1, 2, 9.0)
+        vm.definirJulgamento(0, 2, 1.0 / 9)
+        vm.definirJulgamento(0, 3, 5.0); vm.definirJulgamento(0, 4, 3.0)
+        vm.definirJulgamento(1, 3, 1.0 / 5); vm.definirJulgamento(1, 4, 7.0)
+        vm.definirJulgamento(2, 3, 3.0); vm.definirJulgamento(2, 4, 1.0 / 3)
+        vm.definirJulgamento(3, 4, 5.0)
+        assertTrue(vm.atual().parMaisInconsistente != null)
+        vm.redefinirJulgamentos()
+        assertEquals(null, vm.atual().parMaisInconsistente)
+    }
+
+    @Test
     fun `definirJulgamento na diagonal, fora de Saaty ou com indice invalido emite mensagem e nao altera a sessao`() =
         runTest {
             val vm = criarVm()

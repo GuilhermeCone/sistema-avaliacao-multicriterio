@@ -1,0 +1,40 @@
+package br.ufu.sistemaavaliacao.ui.formatacao
+
+import java.math.RoundingMode
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.util.Locale
+
+/** Formatação de números para a UI: pt-BR fixo e sem espaços não separáveis. */
+object Formatadores {
+    private val simbolos = DecimalFormatSymbols(Locale.forLanguageTag("pt-BR"))
+    private const val TRACO = "—"
+
+    private fun formato(padrao: String) = DecimalFormat(padrao, simbolos).apply {
+        roundingMode = RoundingMode.HALF_UP
+    }
+
+    private fun limpar(texto: String) = texto.replace(' ', ' ').replace(' ', ' ')
+
+    fun valorComUnidade(valor: Double, unidade: String): String {
+        if (!valor.isFinite()) return TRACO
+        val numero = limpar(formato("#,##0.##").format(valor))
+        return when {
+            unidade == "R$" -> "R$ $numero"
+            unidade.startsWith("nota") -> "$numero/10"
+            unidade.isBlank() -> numero
+            else -> "$numero $unidade"
+        }
+    }
+
+    fun percentual(fracao: Double): String =
+        if (fracao.isFinite()) limpar(formato("0").format(fracao * 100)) + "%" else TRACO
+
+    fun afinidade(cci: Double): String =
+        if (cci.isFinite()) "${percentual(cci)} de afinidade" else TRACO
+
+    fun indice(valor: Double): String =
+        if (valor.isFinite()) limpar(formato("0.00").format(valor)) else TRACO
+
+    fun razaoConsistencia(rc: Double): String = indice(rc)
+}

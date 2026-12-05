@@ -9,6 +9,7 @@ import br.ufu.sistemaavaliacao.data.repository.DecisionDataSource
 import br.ufu.sistemaavaliacao.domain.MatrizDecisao
 import br.ufu.sistemaavaliacao.domain.TipoCriterio
 import br.ufu.sistemaavaliacao.domain.ahp.AhpEngine
+import br.ufu.sistemaavaliacao.domain.ahp.DiagnosticoInconsistencia
 import br.ufu.sistemaavaliacao.domain.ahp.MatrizComparacao
 import br.ufu.sistemaavaliacao.domain.ahp.ResultadoAhp
 import br.ufu.sistemaavaliacao.domain.topsis.DecisionResult
@@ -47,6 +48,11 @@ data class SessaoDecisao(
 
     val podeAvancarDaMatriz: Boolean
         get() = ahp.consistente
+
+    /** Par de critérios que mais destoa dos pesos; null quando a matriz é consistente. */
+    val parMaisInconsistente: Pair<Int, Int>?
+        get() = if (ahp.consistente) null
+        else DiagnosticoInconsistencia.parMaisInconsistente(julgamentos, ahp.pesos)
 }
 
 /** Resultado final da avaliação: ranking, pesos AHP e detalhes do TOPSIS. */
