@@ -8,7 +8,10 @@ import br.ufu.sistemaavaliacao.data.model.Categoria
 import br.ufu.sistemaavaliacao.data.model.CategoryData
 import br.ufu.sistemaavaliacao.data.model.Produto
 import br.ufu.sistemaavaliacao.data.repository.DecisionDataSource
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -59,7 +62,8 @@ class CategoryViewModelTest {
             vm.carregarCategorias()
             assertEquals(UiState.Loading, awaitItem())
             val erro = awaitItem() as UiState.Error
-            assertTrue(erro.mensagem.isNotBlank())
+            assertTrue(erro.mensagem.contains("categorias"))
+            assertFalse(erro.mensagem.contains("sem rede"))
         }
     }
 
@@ -147,7 +151,114 @@ class CategoryViewModelTest {
             assertEquals(UiState.Idle, awaitItem())
             vm.selecionarCategoria("inexistente")
             assertEquals(UiState.Loading, awaitItem())
-            assertTrue(awaitItem() is UiState.Error)
+            val erro = awaitItem() as UiState.Error
+            assertEquals("Não foi possível carregar a categoria.", erro.mensagem)
+            assertFalse(erro.mensagem.contains("inexistente"))
         }
+    }
+
+    @Test
+    fun `selecionarCategoria emite Error em portugues sem expor a excecao`() = runTest {
+        val vm = CategoryViewModel(
+            FakeDecisionDataSource(dados = mapOf("notebooks" to Result.failure(RuntimeException("sem rede"))))
+        )
+        vm.categoriaSelecionada.test {
+            assertEquals(UiState.Idle, awaitItem())
+            vm.selecionarCategoria("notebooks")
+            assertEquals(UiState.Loading, awaitItem())
+            val erro = awaitItem() as UiState.Error
+            assertEquals("Não foi possível carregar a categoria.", erro.mensagem)
+            assertFalse(erro.mensagem.contains("sem rede"))
+        }
+    }
+
+    @Test
+    fun `buscar tambem encontra pela descricao`() = runTest {
+        val vm = CategoryViewModel(fonteOk())
+        vm.categoriasFiltradas.test {
+            awaitItem()
+            vm.carregarCategorias()
+            awaitItem()
+            vm.buscar("PREMIUM")
+            assertEquals(listOf("notebooks"), awaitItem().map { it.id })
+        }
+    }
+
+    @Test
+    fun `categoriasFiltradas e vazia em Idle Loading e Error`() = runTest {
+        val vm = CategoryViewModel(
+            FakeDecisionDataSource(categorias = Result.failure(RuntimeException("x")))
+        )
+        vm.buscar("note")
+        assertEquals(emptyList<Categoria>(), vm.categoriasFiltradas.value)
+        vm.carregarCategorias()
+        assertEquals(UiState.Loading, vm.categorias.value)
+        assertEquals(emptyList<Categoria>(), vm.categoriasFiltradas.value)
+        mainRule.dispatcher.scheduler.advanceUntilIdle()
+        assertTrue(vm.categorias.value is UiState.Error)
+        assertEquals(emptyList<Categoria>(), vm.categoriasFiltradas.value)
+    }
+
+    @Test
+    fun `buscar apara espacos`() = runTest {
+        val vm = CategoryViewModel(fonteOk())
+        vm.categoriasFiltradas.test {
+            awaitItem()
+            vm.carregarCategorias()
+            assertEquals(2, awaitItem().size)
+            vm.buscar("   ")
+            expectNoEvents()
+            vm.buscar("  note  ")
+            assertEquals(listOf("notebooks"), awaitItem().map { it.id })
+        }
+    }
+
+    @Test
+    fun `carregarCategorias mais recente vence carga antiga lenta`() = runTest {
+        val primeira = CompletableDeferred<Result<List<Categoria>>>()
+        var chamadas = 0
+        val fonte = object : DecisionDataSource {
+            override suspend fun carregarCategorias(): Result<List<Categoria>> =
+                if (chamadas++ == 0) primeira.await() else Result.success(listOf(categorias[1]))
+
+            override suspend fun carregarDadosCategoria(categoriaId: String): Result<CategoryData> =
+                error("não usado")
+
+            override suspend fun carregarProdutoPorId(produtoId: String): Result<Produto> =
+                error("não usado")
+        }
+        val vm = CategoryViewModel(fonte)
+        vm.carregarCategorias()
+        mainRule.dispatcher.scheduler.runCurrent()
+        vm.carregarCategorias()
+        mainRule.dispatcher.scheduler.runCurrent()
+        primeira.complete(Result.success(categorias))
+        mainRule.dispatcher.scheduler.advanceUntilIdle()
+        val estado = vm.categorias.value as UiState.Success
+        assertEquals(listOf("smartphones"), estado.dados.map { it.id })
+    }
+
+    @Test
+    fun `selecionarCategoria mais recente vence carga antiga lenta`() = runTest {
+        val primeira = CompletableDeferred<Result<CategoryData>>()
+        var chamadas = 0
+        val fonte = object : DecisionDataSource {
+            override suspend fun carregarCategorias(): Result<List<Categoria>> = error("não usado")
+
+            override suspend fun carregarDadosCategoria(categoriaId: String): Result<CategoryData> =
+                if (chamadas++ == 0) primeira.await() else Result.success(TestData.smartphones)
+
+            override suspend fun carregarProdutoPorId(produtoId: String): Result<Produto> =
+                error("não usado")
+        }
+        val vm = CategoryViewModel(fonte)
+        vm.selecionarCategoria("notebooks")
+        mainRule.dispatcher.scheduler.runCurrent()
+        vm.selecionarCategoria("smartphones")
+        mainRule.dispatcher.scheduler.runCurrent()
+        primeira.complete(Result.success(TestData.notebooks))
+        mainRule.dispatcher.scheduler.advanceUntilIdle()
+        val estado = vm.categoriaSelecionada.value as UiState.Success
+        assertEquals("smartphones", estado.dados.categoria.id)
     }
 }

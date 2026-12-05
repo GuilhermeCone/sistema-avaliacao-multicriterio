@@ -4,7 +4,7 @@ Guia para agentes de IA que trabalham neste repositório.
 
 ## Estado atual
 
-Projeto Android criado (Gradle + Compose, `applicationId`/pacote `br.ufu.sistemaavaliacao`, `minSdk 24`, AGP 9.3, Kotlin 2.2, Java 11). O build funciona sem `google-services.json` (o plugin `google-services` só é aplicado se o arquivo existir; o Firestore, porém, exige o arquivo), as dependências de teste (`kotlinx-coroutines-test`, Turbine) já estão no projeto e a pasta é `data/`. Já existem o tema padrão do Android Studio, a integração com o **Cloud Firestore**, os modelos (`data/model`), os repositórios (`data/repository`) e o seeder (`data/remote/FirestoreSeeder`). A camada de domínio está pronta e testada (`domain/`): `AhpEngine`, `MatrizComparacao`, `TipoCriterio`, `TopsisEngine` e `RankingBuilder`. Também estão prontos e testados a interface `DecisionDataSource` (com fake nos testes), `MatrizDecisao`, `UiState`, `CategoryViewModel` e `ProductDetailViewModel` (`viewmodel/`). **Ainda não existem** o `DecisionViewModel` (Tasks 8 a 10 do plano), as telas nem a navegação. O roteiro de implementação está em `docs/superpowers/plans/2026-12-05-ahp-topsis-ate-viewmodels.md` (leia antes de codar; atualize esta seção ao concluir cada etapa).
+Projeto Android criado (Gradle + Compose, `applicationId`/pacote `br.ufu.sistemaavaliacao`, `minSdk 24`, AGP 9.3, Kotlin 2.2, Java 11). O build funciona sem `google-services.json` (o plugin `google-services` só é aplicado se o arquivo existir; o Firestore, porém, exige o arquivo), as dependências de teste (`kotlinx-coroutines-test`, Turbine) já estão no projeto e a pasta é `data/`. Já existem o tema padrão do Android Studio, a integração com o **Cloud Firestore**, os modelos (`data/model`), os repositórios (`data/repository`) e o seeder (`data/remote/FirestoreSeeder`). A camada de domínio está pronta e testada (`domain/`): `AhpEngine`, `MatrizComparacao`, `TipoCriterio`, `TopsisEngine` e `RankingBuilder`. Também estão prontos e testados a interface `DecisionDataSource` (com fake nos testes), `MatrizDecisao`, `UiState`, `CategoryViewModel` e `ProductDetailViewModel` (`viewmodel/`). **Ainda não existem** o `DecisionViewModel` (Tasks 8 a 10 do plano), as telas nem a navegação. O roteiro de implementação está em `docs/roadmap/plano-implementacao.md` (leia antes de codar; atualize esta seção ao concluir cada etapa).
 
 Comandos (Linux/macOS; no Windows use `gradlew.bat`):
 
@@ -26,7 +26,7 @@ Documentos de referência em `docs/` (português; leia antes de decidir escopo o
 - `docs/ProjetoDisciplina_PDM20262v2.md`: enunciado oficial (escopo, requisitos, telas, categorias, cronograma).
 - `docs/ProjetoDisciplina_PDM20262_AHP+TOPSIS.md`: fórmulas passo a passo, simulação numérica 5×8 (caso de teste) e implementação de referência em Kotlin.
 - `docs/latex/main.tex`: relatório da Fase 1 (RF01–RF10, RNF01–RNF07, arquitetura, ViewModels, navegação, protótipo e paleta, cronograma). Imagens ao lado: diagramas `01…03`, ER `diagrama_relacionamentos.png` e telas `proto_*.png`. Os SVG editáveis dos diagramas estão em `docs/diagramas/`.
-- `docs/superpowers/plans/`: planos de implementação.
+- `docs/roadmap/plano-implementacao.md`: plano de implementação.
 
 Se o relatório e o código divergirem, **vale o código** (o `main.tex` §5–§7 descreve um JSON embutido e critérios que o seeder não usa mais).
 

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import br.ufu.sistemaavaliacao.data.model.Categoria
 import br.ufu.sistemaavaliacao.data.model.CategoryData
 import br.ufu.sistemaavaliacao.data.repository.DecisionDataSource
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,12 +39,16 @@ class CategoryViewModel(private val fonte: DecisionDataSource) : ViewModel() {
             }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    private var jobCategorias: Job? = null
+    private var jobSelecao: Job? = null
+
     fun carregarCategorias() {
+        jobCategorias?.cancel()
         _categorias.value = UiState.Loading
-        viewModelScope.launch {
+        jobCategorias = viewModelScope.launch {
             _categorias.value = fonte.carregarCategorias().fold(
                 onSuccess = { UiState.Success(it) },
-                onFailure = { UiState.Error(it.message ?: "Não foi possível carregar as categorias.") }
+                onFailure = { UiState.Error("Não foi possível carregar as categorias.") }
             )
         }
     }
@@ -53,11 +58,12 @@ class CategoryViewModel(private val fonte: DecisionDataSource) : ViewModel() {
     }
 
     fun selecionarCategoria(id: String) {
+        jobSelecao?.cancel()
         _categoriaSelecionada.value = UiState.Loading
-        viewModelScope.launch {
+        jobSelecao = viewModelScope.launch {
             _categoriaSelecionada.value = fonte.carregarDadosCategoria(id).fold(
                 onSuccess = { UiState.Success(it) },
-                onFailure = { UiState.Error(it.message ?: "Não foi possível carregar a categoria.") }
+                onFailure = { UiState.Error("Não foi possível carregar a categoria.") }
             )
         }
     }
