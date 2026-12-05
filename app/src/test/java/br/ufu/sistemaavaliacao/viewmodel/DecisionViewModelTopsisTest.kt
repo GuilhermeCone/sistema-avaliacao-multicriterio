@@ -286,6 +286,68 @@ class DecisionViewModelTopsisTest {
     }
 
     @Test
+    fun `editar julgamento durante processamento em andamento nunca deixa Success`() = runTest {
+        val padrao = StandardTestDispatcher(kotlinx.coroutines.test.TestCoroutineScheduler())
+        val vm = criarVm(padrao)
+        vm.iniciarSessao("notebooks")
+        mainRule.dispatcher.scheduler.runCurrent()
+        padrao.scheduler.advanceUntilIdle()
+        mainRule.dispatcher.scheduler.advanceUntilIdle()
+
+        val emissoes = mutableListOf<UiState<ResultadoDecisao>>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.resultado.collect { emissoes += it }
+        }
+        vm.processar()
+        mainRule.dispatcher.scheduler.advanceUntilIdle()
+        assertEquals(UiState.Loading, vm.resultado.value)
+
+        vm.tornarInconsistente()
+        repeat(2) {
+            padrao.scheduler.advanceUntilIdle()
+            mainRule.dispatcher.scheduler.advanceUntilIdle()
+        }
+        assertTrue(emissoes.none { it is UiState.Success })
+        assertEquals(UiState.Idle, vm.resultado.value)
+    }
+
+    @Test
+    fun `edicoes validas apos Success invalidam o resultado`() {
+        val acoes: List<(DecisionViewModel) -> Unit> = listOf(
+            { it.definirJulgamento(0, 1, 3.0) },
+            { it.definirJulgamento(0, 1, 3.0); it.processarEAguardar(); it.redefinirJulgamentos() },
+            { it.definirValor("nb_ideapad_1", "nb_c1", 10.0) },
+            { it.alternarProduto("nb_aspire_5") },
+        )
+        acoes.forEach { acao ->
+            val vm = criarVm()
+            vm.iniciarEAguardar()
+            vm.processarEAguardar()
+            if (vm.resultado.value !is UiState.Success) vm.processarEAguardar()
+            assertTrue(vm.resultado.value is UiState.Success)
+            acao(vm)
+            assertEquals(UiState.Idle, vm.resultado.value)
+        }
+    }
+
+    @Test
+    fun `edicao invalida mantem o resultado Success intacto`() {
+        val vm = criarVm()
+        vm.iniciarEAguardar()
+        vm.processarEAguardar()
+        val antes = vm.resultado.value
+        assertTrue(antes is UiState.Success)
+        vm.definirValor("nb_ideapad_1", "nb_c1", Double.NaN)
+        vm.definirValor("xyz", "nb_c1", 1.0)
+        vm.alternarProduto("xyz")
+        vm.definirJulgamento(0, 0, 3.0)
+        vm.definirJulgamento(0, 1, 10.0)
+        vm.proximoCriterio()
+        vm.criterioAnterior()
+        assertEquals(antes, vm.resultado.value)
+    }
+
+    @Test
     fun `processar duas vezes gera o mesmo ranking`() {
         val vm = criarVm()
         vm.iniciarEAguardar()

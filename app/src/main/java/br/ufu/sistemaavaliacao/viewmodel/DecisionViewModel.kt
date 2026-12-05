@@ -132,7 +132,7 @@ class DecisionViewModel(
         } else {
             atual.idsSelecionados + produtoId
         }
-        atualizar(atual.copy(idsSelecionados = novos))
+        atualizarEntradas(atual.copy(idsSelecionados = novos))
     }
 
     fun definirJulgamento(i: Int, j: Int, valor: Double) {
@@ -140,7 +140,7 @@ class DecisionViewModel(
         try {
             val matriz = MatrizComparacao.comJulgamento(atual.julgamentos.paraArray(), i, j, valor)
             val ahp = AhpEngine.calcular(matriz)
-            atualizar(atual.copy(julgamentos = matriz.paraLista(), ahp = ahp))
+            atualizarEntradas(atual.copy(julgamentos = matriz.paraLista(), ahp = ahp))
         } catch (e: IllegalArgumentException) {
             avisar("Julgamento inválido: use valores da escala de Saaty (1 a 9 e seus inversos) entre critérios diferentes.")
         }
@@ -149,7 +149,7 @@ class DecisionViewModel(
     fun redefinirJulgamentos() {
         val atual = sessaoAtualOuAviso() ?: return
         val matriz = MatrizComparacao.igualImportancia(atual.criterios.size)
-        atualizar(atual.copy(julgamentos = matriz.paraLista(), ahp = AhpEngine.calcular(matriz)))
+        atualizarEntradas(atual.copy(julgamentos = matriz.paraLista(), ahp = AhpEngine.calcular(matriz)))
     }
 
     fun definirValor(produtoId: String, criterioId: String, valor: Double) {
@@ -165,7 +165,7 @@ class DecisionViewModel(
             return
         }
         val linha = atual.valores[produtoId].orEmpty() + (criterioId to valor)
-        atualizar(atual.copy(valores = atual.valores + (produtoId to linha)))
+        atualizarEntradas(atual.copy(valores = atual.valores + (produtoId to linha)))
     }
 
     fun proximoCriterio() {
@@ -239,6 +239,13 @@ class DecisionViewModel(
         if (estado is UiState.Success) return estado.dados
         avisar("Inicie uma avaliação antes de continuar.")
         return null
+    }
+
+    /** Mudança nas entradas do cálculo: invalida processamento em andamento e resultado anterior. */
+    private fun atualizarEntradas(nova: SessaoDecisao) {
+        jobProcessamento?.cancel()
+        _resultado.value = UiState.Idle
+        atualizar(nova)
     }
 
     private fun atualizar(nova: SessaoDecisao) {
