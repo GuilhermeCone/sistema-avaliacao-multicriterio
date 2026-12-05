@@ -4,7 +4,7 @@ Guia para agentes de IA que trabalham neste repositório.
 
 ## Estado atual
 
-Projeto Android criado (Gradle + Compose, `applicationId`/pacote `br.ufu.sistemaavaliacao`, `minSdk 24`, AGP 9.3, Kotlin 2.2, Java 11). Já existem o tema padrão do Android Studio, a integração com o **Cloud Firestore**, os modelos (`data/model`), os repositórios (`data/repository`) e o seeder (`data/remote/FirestoreSeeder`). **Ainda não existem** motores AHP/TOPSIS, ViewModels, telas nem navegação. O roteiro de implementação está em `docs/superpowers/plans/2026-12-05-ahp-topsis-ate-viewmodels.md` (leia antes de codar; atualize esta seção ao concluir cada etapa).
+Projeto Android criado (Gradle + Compose, `applicationId`/pacote `br.ufu.sistemaavaliacao`, `minSdk 24`, AGP 9.3, Kotlin 2.2, Java 11). O build funciona sem `google-services.json` (o plugin `google-services` só é aplicado se o arquivo existir; o Firestore, porém, exige o arquivo), as dependências de teste (`kotlinx-coroutines-test`, Turbine) já estão no projeto e a pasta é `data/`. Já existem o tema padrão do Android Studio, a integração com o **Cloud Firestore**, os modelos (`data/model`), os repositórios (`data/repository`) e o seeder (`data/remote/FirestoreSeeder`). **Ainda não existem** motores AHP/TOPSIS, ViewModels, telas nem navegação. O roteiro de implementação está em `docs/superpowers/plans/2026-12-05-ahp-topsis-ate-viewmodels.md` (leia antes de codar; atualize esta seção ao concluir cada etapa).
 
 Comandos (Linux/macOS; no Windows use `gradlew.bat`):
 
@@ -15,7 +15,7 @@ Comandos (Linux/macOS; no Windows use `gradlew.bat`):
 ./gradlew connectedDebugAndroidTest          # testes instrumentados (precisa de emulador/dispositivo)
 ```
 
-Pré-requisitos locais: JDK 21 (o toolchain é resolvido pelo foojay), Android SDK (`local.properties` com `sdk.dir=...`, não versionado) e `app/google-services.json` do projeto Firebase (não versionado, peça ao líder). Sem esse arquivo o app não acessa o Firestore (e, até a Task 1 do plano, o build falha).
+Pré-requisitos locais: JDK 21 (o toolchain é resolvido pelo foojay), Android SDK (`local.properties` com `sdk.dir=...`, não versionado) e `app/google-services.json` do projeto Firebase (não versionado, peça ao líder). Sem esse arquivo o app compila e os testes JVM rodam, mas não acessa o Firestore.
 
 ## Contexto do projeto
 
@@ -54,8 +54,7 @@ Navegação (`NavHost`, Navigation Compose): Splash (2 s, não entra no históri
   - ViewModels: `kotlinx-coroutines-test` + Turbine, com fake de `DecisionDataSource` e dispatcher injetado. Não use o Firestore real.
   - Telas Compose: `createComposeRule()` com estado fixo, uma tela por vez. Quando o fluxo principal existir, adicione um E2E com `createAndroidComposeRule<MainActivity>()` e data source falso.
   - Antes de commitar, rode `./gradlew testDebugUnitTest`. Se um teste falhar, corrija o código ou o teste; nunca remova ou ignore o teste para passar.
-  - As dependências de teste (`kotlinx-coroutines-test`, Turbine) são adicionadas na Task 1 do plano de implementação.
-
+  
 ## Regras de domínio que o código precisa respeitar
 
 - Matriz de comparação recíproca (`a_ii = 1`, `a_ji = 1/a_ij`), tolerância 1e-6; escala de Saaty 1–9 e recíprocos.
