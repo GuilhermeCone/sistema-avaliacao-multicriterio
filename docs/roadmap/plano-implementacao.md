@@ -36,7 +36,8 @@
 - Estados: `Idle`, `Success`, `Error` (+ `Loading`, adição deliberada). Cálculos e IO fora da Main Thread (dispatcher injetado).
 - ≥ 2 produtos selecionados para avaliar; mínimo de 2 categorias (Notebooks, Smartphones); base remota = Firestore.
 - Splash sem ViewModel. `DecisionViewModel` é o único elo entre telas e engines; é descartado em "Nova avaliação".
-- Git: um branch por task e PR revisado pelo líder (Guilherme). Nunca commitar `google-services.json`.
+- Git: o trabalho é entregue em 4 PRs (ver "Divisão em PRs"), com um commit por task dentro de cada PR. Nunca commitar `google-services.json`.
+- **Documentação junto com o código:** cada PR atualiza o `README.md`/`AGENTS.md` ("Estado atual") no mesmo PR, para a documentação não ficar defasada em relação à `main`.
 - **Testes junto com o código** (ver `AGENTS.md`): cada task entrega seus testes no mesmo commit; teste primeiro (ver falhar), depois implementação. Antes de cada commit rode a **suíte completa** (`./gradlew testDebugUnitTest`), não só os testes da task, para pegar regressão em tasks anteriores. Nunca remover ou ignorar teste para passar.
 
 ## Estratégia de testes
@@ -55,6 +56,20 @@
 | 10 | Suíte completa + **E2E do fluxo principal** (`app/src/androidTest/`, depende da UI) | `ui-test-junit4`, `navigation-testing`, emulador |
 
 Pirâmide: a maior parte dos testes roda na JVM (Tasks 2–9); os E2E são poucos e cobrem só o fluxo principal e os bloqueios de regra de negócio. Dados remotos nunca são usados nos testes: sempre `FakeDecisionDataSource`.
+
+## Divisão em PRs
+
+| PR | Tasks | Conteúdo | Depende de | Documentação no PR |
+|---|---|---|---|---|
+| 1 | 1 | Infra de build e testes, rename `Data/` → `data/` | n/a | `README.md` (build, `google-services.json`, testes) e `AGENTS.md` |
+| 2 | 2 + 3 + 4 | Domínio: `AhpEngine`, `MatrizComparacao`, `TopsisEngine`, `RankingBuilder`, `TipoCriterio` | PR 1 | `AGENTS.md` "Estado atual" (motores prontos) |
+| 3 | 5 + 6 + 7 | Dados e ViewModels simples: `DecisionDataSource`, `MatrizDecisao`, helpers de teste, `UiState`, `CategoryViewModel`, `ProductDetailViewModel` | PR 1 | `AGENTS.md` "Estado atual" (dados e VMs simples) |
+| 4 | 8 + 9 + 10 | `DecisionViewModel` completo, integração e verificação final | PRs 2 e 3 | `README.md` (estrutura de pacotes) e `AGENTS.md` (estado final) |
+
+- PRs 2 e 3 são independentes e podem ser feitos em paralelo depois do PR 1 (pacotes diferentes; só a seção "Estado atual" do `AGENTS.md` pode dar conflito pequeno).
+- PR 1 é pequeno e deve entrar logo, porque o rename `Data/` → `data/` conflita com qualquer trabalho em `data/`.
+- Um commit por task dentro de cada PR, para revisar commit a commit. As Tasks 8 e 9 editam o mesmo arquivo (`DecisionViewModel.kt`); se o PR 4 ficar pesado, separar em dois PRs sequenciais (8, depois 9 + 10).
+- A Task 7 é de baixa prioridade: se o prazo apertar, é a primeira a sair do PR 3.
 
 ## Review Focus
 
@@ -97,7 +112,8 @@ app/src/test/java/br/ufu/sistemaavaliacao/   # espelha os pacotes; + FakeDecisio
 - [ ] **Step 6: Teste de infraestrutura.** Criar `app/src/test/.../InfraTestesTest.kt` com um teste que usa `runTest` (`kotlinx-coroutines-test`) e `flowOf(1).test { assertEquals(1, awaitItem()); awaitComplete() }` (Turbine). Serve para provar que as libs de teste resolvem e rodam antes das Tasks 2–9. Pode ser apagado depois que `CategoryViewModelTest` (Task 6) cobrir o mesmo.
 - [ ] **Step 7: Dependências de E2E (para a Task 10).** Em `androidTest`, adicionar `androidx.navigation:navigation-testing` ao catalog (versão alinhada à do Navigation Compose do plano de UI). `ui-test-junit4` e `ui-test-manifest` já existem.
 - [ ] **Step 8: Verificar.** Run: `./gradlew testDebugUnitTest assembleDebug`. Expected: `BUILD SUCCESSFUL` (o `ExampleUnitTest` e o `InfraTestesTest` passam).
-- [ ] **Step 9: Commit**
+- [ ] **Step 9: Documentação (PR 1).** `README.md`: como compilar, onde colocar `google-services.json` (não versionado) e como rodar `./gradlew testDebugUnitTest`. `AGENTS.md`: registrar em "Estado atual" que o build funciona sem `google-services.json` e que a pasta agora é `data/`.
+- [ ] **Step 10: Commit**
 
 ```bash
 git add -A && git commit -m "chore: build sem google-services.json, libs de teste e pasta data/"
@@ -205,7 +221,8 @@ object RankingBuilder {
 - [ ] **Step 3: Rodar e ver falhar.** `./gradlew testDebugUnitTest --tests "*domain.topsis*"` → FAIL.
 - [ ] **Step 4: Implementar** espelhando `calcularTOPSIS` do documento de referência, devolvendo também as matrizes/ideais. Guardas: norma da coluna 0 ⇒ coluna normalizada 0; `d+ + d− == 0` ⇒ CCi = 0.0. `RankingBuilder` usa `sortedByDescending` (estável).
 - [ ] **Step 5: Rodar e ver passar.**
-- [ ] **Step 6: Commit** — `git commit -m "feat(domain): TopsisEngine, RankingBuilder e TipoCriterio"`.
+- [ ] **Step 6: Documentação (último task do PR 2).** `AGENTS.md`, seção "Estado atual": motores `AhpEngine` e `TopsisEngine` (e `MatrizComparacao`, `RankingBuilder`) prontos e testados.
+- [ ] **Step 7: Commit** — `git commit -m "feat(domain): TopsisEngine, RankingBuilder e TipoCriterio"`.
 
 ---
 
@@ -315,7 +332,8 @@ class ProductDetailViewModel(private val fonte: DecisionDataSource) : ViewModel(
 - [ ] **Step 2: Rodar e ver falhar.** `--tests "*ProductDetailViewModelTest"` → FAIL.
 - [ ] **Step 3: Implementar** (usa `carregarDadosCategoria` e procura o produto em `produtos`).
 - [ ] **Step 4: Rodar e ver passar.**
-- [ ] **Step 5: Commit** — `git commit -m "feat(viewmodel): ProductDetailViewModel"`.
+- [ ] **Step 5: Documentação (último task do PR 3).** `AGENTS.md`, seção "Estado atual": `DecisionDataSource`, `MatrizDecisao`, `UiState`, `CategoryViewModel` e `ProductDetailViewModel` prontos. Se o PR 2 já tiver sido mergeado, reconciliar a seção para listar também os motores (conflito esperado e pequeno).
+- [ ] **Step 6: Commit** — `git commit -m "feat(viewmodel): ProductDetailViewModel"`.
 
 ---
 
@@ -435,7 +453,7 @@ fun novaAvaliacao()   // sessao e resultado voltam a Idle
   5. **`falhaNaRedeMostraErroERetry`** (`BloqueiosE2ETest`): fake falha na 1ª chamada ⇒ Categorias mostra mensagem de erro e "Tentar novamente"; ao tocar, lista as 2 categorias.
   - `E2ETestSupport.kt` concentra o helper que monta a Activity com o fake e o `waitUntil` do Splash; o `FakeDecisionDataSource`/`TestData` de `src/test` são compartilhados com `androidTest` via `sourceSets["androidTest"].java.srcDir("src/test/java")` restrito a esses dois arquivos (ou movidos para `src/sharedTest`).
   - Run (emulador/dispositivo ligado): `./gradlew connectedDebugAndroidTest`. Expected: 5 testes passam. Se a UI ainda não existir, marcar este step como **pendente** (não pular silenciosamente) e registrá-lo no plano de UI.
-- [ ] **Step 4: Atualizar `README.md`** (como compilar, onde colocar `google-services.json`, como rodar testes, estrutura de pacotes) e `AGENTS.md` ("domínio, dados e ViewModels prontos; falta UI/navegação").
+- [ ] **Step 4: Documentação final (PR 4).** A documentação de build/testes (PR 1) e de motores/dados (PRs 2 e 3) já foi atualizada junto com cada PR. Aqui: `README.md` ganha a estrutura de pacotes; `AGENTS.md` "Estado atual" passa a dizer "domínio, dados e ViewModels prontos; falta UI/navegação".
 - [ ] **Step 5: Commit** — `git commit -m "docs: README e AGENTS após camada de ViewModels"`.
 
 ---
