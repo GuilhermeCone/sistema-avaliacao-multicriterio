@@ -13,15 +13,15 @@ class DecisionRepository(
     private val categoriaRepository: CategoriaRepository = CategoriaRepository(),
     private val criterioRepository: CriterioRepository = CriterioRepository(),
     private val produtoRepository: ProdutoRepository = ProdutoRepository()
-) {
+) : DecisionDataSource {
 
-    private val database = FirestoreProvider.database
+    private val database by lazy { FirestoreProvider.database }
 
-    suspend fun carregarCategorias(): Result<List<Categoria>> = runCatching {
+    override suspend fun carregarCategorias(): Result<List<Categoria>> = runCatching {
         categoriaRepository.buscarCategorias()
     }
 
-    suspend fun carregarDadosCategoria(categoriaId: String): Result<CategoryData> = runCatching {
+    override suspend fun carregarDadosCategoria(categoriaId: String): Result<CategoryData> = runCatching {
         coroutineScope {
             val categoriaDeferred = async {
                 val doc = database.collection("categorias").document(categoriaId).get().await()
@@ -43,7 +43,7 @@ class DecisionRepository(
         }
     }
 
-    suspend fun carregarProdutoPorId(produtoId: String): Result<Produto> = runCatching {
+    override suspend fun carregarProdutoPorId(produtoId: String): Result<Produto> = runCatching {
         val doc = database.collection("produtos").document(produtoId).get().await()
         doc.toObject<Produto>()?.copy(id = doc.id)
             ?: throw IllegalStateException("Produto '$produtoId' não encontrado.")
