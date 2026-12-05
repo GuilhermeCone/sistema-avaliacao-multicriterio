@@ -42,6 +42,11 @@ android {
     buildFeatures {
         compose = true
     }
+    // Helpers compartilhados entre testes JVM e instrumentados (TestData, FakeDecisionDataSource).
+    sourceSets {
+        getByName("test").kotlin.directories.add("src/sharedTest/java")
+        getByName("androidTest").kotlin.directories.add("src/sharedTest/java")
+    }
 }
 
 dependencies {
@@ -55,6 +60,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.compose.ui.text.google.fonts)
+    implementation(libs.androidx.compose.material.icons.extended)
 
     // Firebase BoM
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
