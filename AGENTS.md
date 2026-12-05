@@ -47,7 +47,7 @@ Navegação (`NavHost`, Navigation Compose): Splash (2 s, não entra no históri
 
 - Pacote base `br.ufu.sistemaavaliacao`. Classes de domínio/ViewModel com os nomes dos diagramas (`AhpEngine`, `DecisionViewModel`, …); membros, parâmetros e modelos em **português** (`carregarCategorias`, `pesos`, `Produto`). Textos exibidos ao usuário em português.
 - Os diretórios seguem o pacote em minúsculas (`data/`, não `Data/`).
-- Um branch por tarefa e PR revisado pelo líder; nunca commitar `google-services.json` nem `local.properties`.
+- Nunca commitar `google-services.json` nem `local.properties`.
 - Commits **não** podem conter trailers de co-autoria (`Co-Authored-By`) nem créditos a agentes de IA. Todo commit deve ser feito com as credenciais git (`user.name`/`user.email`) do próprio autor humano; agentes não alteram a configuração de autoria.
 - **Testes junto com o código:** toda classe ou função de lógica nova (motores, ViewModels, repositórios, mapeamentos) é entregue com seus testes no mesmo commit e PR, sem deixar para depois. Priorize TDD nos motores: escreva o teste, veja falhar, depois implemente.
   - Domínio (`AhpEngine`, `TopsisEngine`): JUnit na JVM, usando a simulação 5×8 de `docs/` como caso de referência, mais bordas (coluna zerada, d+ + d− = 0, RC > 0,10, matriz não recíproca).
