@@ -8,7 +8,6 @@ import br.ufu.sistemaavaliacao.data.model.CategoryData
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -194,6 +193,7 @@ class DecisionViewModelAhpTest {
             vm.definirJulgamento(0, 1, 3.0)
             assertTrue(awaitItem().isNotBlank())
             vm.redefinirJulgamentos()
+            assertTrue(awaitItem().isNotBlank())
             vm.alternarProduto("nb_ideapad_1")
             assertTrue(awaitItem().isNotBlank())
             cancelAndIgnoreRemainingEvents()
@@ -244,7 +244,7 @@ class DecisionViewModelAhpTest {
         val antes = vm.sessao.value
         vm.mensagens.test {
             vm.alternarProduto("xyz")
-            assertNotNull(awaitItem())
+            assertTrue(awaitItem().isNotBlank())
             cancelAndIgnoreRemainingEvents()
         }
         assertEquals(antes, vm.sessao.value)
