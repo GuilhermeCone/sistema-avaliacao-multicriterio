@@ -1,0 +1,805 @@
+\documentclass[12pt,a4paper]{report}
+
+% Pacotes
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphics}
+\usepackage{graphicx,url}
+\usepackage[top=2cm,bottom=2cm,left=2cm,right=2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cmap}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{listings}
+
+% Configuracoes
+\hyphenpenalty=5000
+\tolerance=1000
+\setstretch{1.15}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,breakatwhitespace=false,
+  frame=single,columns=fullflexible,keepspaces=true,showstringspaces=false}
+
+\begin{document}
+
+% ==========================================
+% IDENTIFICACAO -- PREENCHER NOMES E MATRICULAS
+% ==========================================
+\begin{center}
+{\Large Universidade Federal de Uberlândia -- UFU}
+
+Bacharelado em Sistemas de Informação
+
+\vspace{5pt}
+\textbf{FACOM32503 -- Programação para Dispositivos Móveis -- 2026/2}
+
+\vspace{10pt}
+\textbf{Integrantes:}
+
+Guilherme Conegundes Pereira -- 12421BSI254
+
+Flávio Luciano da Silva Santos Filho -- 12421BSI239
+
+Yan Souza Rezende -- 12421BSI315
+
+Pedro Henrique Gomes e Ferreira - 12421BSI229
+\end{center}
+
+\vspace{15pt}
+\begin{center}
+{\LARGE \textbf{Sistema de Avaliação Comparativa Multicritério de Produtos}}
+
+\vspace{10pt}
+{\Large \textbf{Fase 1 -- Requisitos e Modelagem}}
+\end{center}
+\vspace{15pt}
+
+\newpage
+% ==========================================
+% 1. INTRODUCAO -- RESPONSAVEL: LIDER
+% ==========================================
+\section*{1. Introdução}
+
+A comparação e a seleção de produtos são atividades recorrentes em diferentes contextos, geralmente envolvendo a análise simultânea de múltiplos atributos, como preço, desempenho, durabilidade, qualidade, custo-benefício, versão de software, garantia e desvalorização. Entretanto, esses atributos podem apresentar conflitos entre si, gerando situações de compensação (\textit{trade-offs}) que tornam o processo decisório mais complexo. Dessa forma, torna-se necessário estabelecer critérios bem definidos, ponderar sua importância e avaliar as alternativas disponíveis para identificar a opção mais adequada. Nesse contexto, a Análise de Decisão Multicritério (\textit{Multi-Criteria Decision Analysis} -- MCDA) oferece métodos estruturados que auxiliam na realização de escolhas racionais, transparentes e justificáveis. Entre os métodos utilizados nesse processo, destacam-se o AHP (\textit{Analytic Hierarchy Process}) e o TOPSIS (\textit{Technique for Order Preference by Similarity to Ideal Solution}), ambos adotados no desenvolvimento deste projeto.
+
+O desenvolvimento da atividade tem como objetivo consolidar e exercitar as habilidades adquiridas pelos discentes ao longo da disciplina, abrangendo o desenvolvimento de aplicações para Android, a utilização da arquitetura MVVM (\textit{Model-View-ViewModel}), a construção de interfaces com Jetpack Compose, a programação assíncrona por meio de Coroutines, a navegação entre telas com Navigation Compose e a aplicação de princípios de UI/UX utilizando Material Design 3, além do ambiente de desenvolvimento Android Studio. Adicionalmente, o projeto busca demonstrar a aplicação prática dos métodos multicritério AHP e TOPSIS, permitindo ponderar os critérios de avaliação por meio de julgamentos paritários e validação de consistência lógica e, posteriormente, classificar os produtos com base em suas distâncias em relação às soluções ideais. Por fim, a atividade também busca estimular o trabalho colaborativo e a elaboração de uma solução acadêmica inspirada em situações reais de mercado, evidenciando a aplicabilidade desses métodos em diferentes cenários, como a seleção de notebooks para equipes de desenvolvimento ou de veículos para empresas de entrega.
+
+% ==========================================
+% 2. REQUISITOS FUNCIONAIS
+% ==========================================
+\section*{2. Requisitos Funcionais}
+
+Os requisitos funcionais descrevem as funcionalidades e os comportamentos que o
+sistema deverá oferecer aos usuários.
+
+\begin{description}[leftmargin=0cm,style=nextline]
+\item[\textbf{RF01 -- Visualização de Categorias}]
+O sistema deve permitir que o usuário visualize as categorias de produtos
+disponíveis para comparação.
+
+\item[\textbf{RF02 -- Visualização de Produtos}]
+O sistema deve apresentar os produtos pertencentes à categoria selecionada,
+incluindo suas características e informações relevantes.
+
+\item[\textbf{RF03 -- Comparação de Critérios}]
+O sistema deve permitir que o usuário compare os critérios de avaliação par a par,
+utilizando a Escala Fundamental de Saaty (1 a 9).
+
+\item[\textbf{RF04 -- Cálculo dos Pesos pelo AHP}]
+O sistema deve calcular automaticamente os pesos dos critérios com base na matriz
+de comparação informada pelo usuário.
+
+\item[\textbf{RF05 -- Validação de Consistência}]
+O sistema deve calcular o Autovalor Máximo ($\lambda_{\max}$), o Índice de
+Consistência (IC) e a Razão de Consistência (RC), impedindo o prosseguimento
+quando $RC > 0{,}10$.
+
+\item[\textbf{RF06 -- Avaliação dos Produtos}]
+O sistema deve permitir a definição ou utilização de valores de avaliação para
+cada produto, considerando os critérios da categoria.
+
+\item[\textbf{RF07 -- Processamento pelo TOPSIS}]
+O sistema deve executar a normalização vetorial, a ponderação da matriz de decisão
+e o cálculo das distâncias às soluções ideais positiva e negativa.
+
+\item[\textbf{RF08 -- Apresentação dos Resultados}]
+O sistema deve apresentar o ranking final dos produtos, seus coeficientes de
+proximidade relativa e as distâncias calculadas, destacando a melhor alternativa.
+
+\item[\textbf{RF09 -- Consulta à Base de Dados Remota}]
+O sistema deve obter informações sobre categorias, critérios e produtos de uma
+fonte de dados remota, utilizando API ou Firebase.
+
+\item[\textbf{RF10 -- Resumo da Avaliação}]
+O sistema deve apresentar um resumo das configurações e dos dados informados
+antes do processamento final.
+\end{description}
+
+% ==========================================
+% 3. REQUISITOS NAO FUNCIONAIS
+% ==========================================
+\section*{3. Requisitos Não Funcionais}
+
+Os requisitos não funcionais estabelecem características de qualidade e restrições
+técnicas que deverão ser consideradas durante o desenvolvimento do sistema.
+
+\begin{description}[leftmargin=0cm,style=nextline]
+\item[\textbf{RNF01 -- Usabilidade}]
+O aplicativo deve possuir uma interface intuitiva e responsiva, facilitando a
+navegação e a interpretação dos resultados.
+
+\item[\textbf{RNF02 -- Arquitetura}]
+O aplicativo deve utilizar a arquitetura MVVM, com separação entre interface,
+gerenciamento de estado, processamento matemático e acesso aos dados.
+
+\item[\textbf{RNF03 -- Desempenho}]
+Os cálculos matriciais dos métodos AHP e TOPSIS devem ser executados de maneira
+rápida, sem comprometer a responsividade da interface.
+
+\item[\textbf{RNF04 -- Modularidade}]
+O código-fonte deve ser organizado em módulos ou componentes com responsabilidades
+bem definidas, facilitando a manutenção e os testes.
+
+\item[\textbf{RNF05 -- Documentação}]
+O projeto deve possuir documentação técnica que descreva sua estrutura,
+principais funcionalidades e procedimentos de execução.
+
+\item[\textbf{RNF06 -- Controle de Versão}]
+O desenvolvimento deve utilizar Git em um repositório compartilhado, permitindo
+o acompanhamento e a integração das contribuições dos integrantes.
+
+\item[\textbf{RNF07 -- Gerenciamento do Projeto}]
+As atividades devem ser organizadas e acompanhadas por meio de uma ferramenta de
+gestão de tarefas, como GitHub Projects.
+\end{description}
+
+% ==========================================
+% 4. MODELAGEM DE DADOS
+% ==========================================
+\section*{4. Modelagem de Dados}
+
+A modelagem de dados tem como objetivo definir a estrutura e a organização das
+informações utilizadas pelo sistema de avaliação multicritério.
+
+O aplicativo contemplará as categorias de Notebooks Corporativos e Smartphones
+Premium, que possuem diferentes produtos e critérios de avaliação.
+
+Para permitir a representação das duas categorias, propõe-se um modelo composto
+por quatro entidades conceituais: Categoria, Produto, Critério e Avaliação.
+Essas entidades não precisam corresponder a quatro coleções separadas no Firestore.
+
+\subsection*{4.1. Entidades e Atributos}
+
+\noindent\textbf{Categoria}
+
+Representa as categorias de produtos disponíveis no aplicativo.
+\begin{itemize}
+\item id: identificador único da categoria;
+\item nome: nome da categoria;
+\item descricao: descrição da categoria.
+\end{itemize}
+
+\noindent\textbf{Produto}
+
+Representa os produtos que poderão ser avaliados e comparados pelo usuário.
+\begin{itemize}
+\item id: identificador único do produto;
+\item categoriaId: identificador da categoria;
+\item nome: nome do produto;
+\item modelo: modelo do produto;
+\item fabricante: fabricante do produto;
+\item imagemUrl: endereço da imagem do produto.
+\end{itemize}
+
+\noindent\textbf{Critério}
+
+Representa as características utilizadas para avaliar os produtos de cada categoria.
+\begin{itemize}
+\item id: identificador único do critério;
+\item categoriaId: identificador da categoria;
+\item nome: nome do critério;
+\item tipo: benefício ou custo;
+\item unidade: unidade de medida.
+\end{itemize}
+
+\noindent\textbf{Avaliação}
+
+Representa o valor de um produto em determinado critério de avaliação.
+\begin{itemize}
+\item produtoId: identificador do produto;
+\item criterioId: identificador do critério;
+\item valor: valor numérico da avaliação.
+\end{itemize}
+
+\subsection*{4.2. Relacionamentos}
+
+Uma categoria pode possuir vários produtos e diferentes critérios de avaliação.
+Cada produto pertence a uma única categoria, assim como cada critério está
+associado a uma categoria específica.
+
+A entidade Avaliação estabelece a relação entre Produto e Critério, armazenando
+o valor correspondente a cada característica avaliada. Dessa forma, um produto
+pode possuir várias avaliações, enquanto um mesmo critério pode ser utilizado
+para avaliar diferentes produtos da mesma categoria.
+
+Essa organização permite representar diferentes categorias utilizando uma
+estrutura de dados genérica.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{diagrama_relacionamentos.png}
+\caption{Relacionamentos entre Categoria, Produto, Critério e Avaliação.}
+\label{fig:diagrama-relacionamentos}
+\end{figure}
+
+A \autoref{fig:diagrama-relacionamentos} apresenta os relacionamentos com
+cardinalidades de um para muitos (1:N). Cada registro de Avaliação relaciona
+um produto a um critério.
+
+\subsection*{4.3. Armazenamento dos Dados}
+
+O projeto prevê a utilização de uma base de dados remota para disponibilizar
+as informações necessárias ao aplicativo. Como proposta inicial, considera-se
+a utilização do Firebase Firestore, um banco de dados NoSQL baseado em documentos.
+
+Os dados serão consultados por meio da camada de repositório da aplicação.
+A estrutura definitiva das coleções e dos mecanismos de sincronização será
+validada durante a implementação.
+
+\subsection*{4.4. Dados da Avaliação Multicritério}
+
+Durante o uso, o aplicativo deverá manter os julgamentos realizados pelo usuário
+na matriz de comparação pareada do AHP. Após a validação de consistência, os
+pesos calculados serão utilizados pelo TOPSIS juntamente com os valores dos
+produtos obtidos da base remota.
+
+Como proposta inicial, a matriz de julgamentos, os pesos e os resultados do
+ranking permanecerão temporariamente no estado da aplicação, sem histórico
+persistido no banco de dados.
+
+% ==========================================
+% 5. CATEGORIAS E CRITERIOS
+% ==========================================
+\section*{5. Categorias e Critérios de Avaliação}
+
+Foram selecionadas duas coleções de produtos. Para cada uma, o documento do
+projeto apresenta quatro alternativas e cinco critérios de avaliação.
+
+\subsection*{5.1. Notebooks Corporativos}
+
+Os produtos serão representados inicialmente como Notebook A, B, C e D,
+seguindo as alternativas indicadas no enunciado.
+
+\begin{longtable}{|p{0.08\textwidth}|p{0.34\textwidth}|p{0.17\textwidth}|p{0.18\textwidth}|}
+\hline
+\textbf{ID} & \textbf{Critério} & \textbf{Tipo} & \textbf{Unidade} \\ \hline
+C1 & Desempenho CPU/RAM & Benefício & Pontos (benchmark) \\ \hline
+C2 & Preço de aquisição & Custo & R\$ \\ \hline
+C3 & Autonomia de bateria & Benefício & Horas \\ \hline
+C4 & Peso/portabilidade & Custo & kg \\ \hline
+C5 & Qualidade de construção & Benefício & Nota de 1 a 10 \\ \hline
+\end{longtable}
+
+\subsection*{5.2. Smartphones Premium}
+
+Os produtos serão inicialmente denominados Smartphone A, B, C e D,
+conforme as alternativas padronizadas do projeto.
+
+\begin{longtable}{|p{0.08\textwidth}|p{0.34\textwidth}|p{0.17\textwidth}|p{0.18\textwidth}|}
+\hline
+\textbf{ID} & \textbf{Critério} & \textbf{Tipo} & \textbf{Unidade} \\ \hline
+C1 & Desempenho & Benefício & Pontos (Geekbench) \\ \hline
+C2 & Preço de venda & Custo & R\$ \\ \hline
+C3 & Qualidade das câmeras & Benefício & Nota de 1 a 10 \\ \hline
+C4 & Autonomia de bateria & Benefício & mAh / W (PDF) \\ \hline
+C5 & Armazenamento interno & Benefício & GB \\ \hline
+\end{longtable}
+
+\noindent\textbf{Observação:} a indicação ``mAh / W'' para bateria dos
+smartphones foi mantida conforme o enunciado. A equipe deverá definir uma
+métrica única e comparável antes de cadastrar os valores reais. As notas
+qualitativas também precisarão de uma regra de atribuição consistente.
+
+% ==========================================
+% 6. EXEMPLO DE ESTRUTURA JSON
+% ==========================================
+\section*{6. Exemplo de Estrutura de Dados}
+
+O exemplo a seguir demonstra como as informações poderão ser representadas
+em JSON. Os valores são exclusivamente ilustrativos e incluem apenas um
+produto de cada categoria para simplificar a apresentação.
+
+\begin{lstlisting}
+{
+  "categories": [
+    {
+      "id": "notebooks",
+      "name": "Notebooks Corporativos",
+      "criteria": [
+        {"id":"C1","name":"Desempenho CPU/RAM","type":"BENEFICIO","unit":"pontos"},
+        {"id":"C2","name":"Preco","type":"CUSTO","unit":"BRL"},
+        {"id":"C3","name":"Bateria","type":"BENEFICIO","unit":"horas"},
+        {"id":"C4","name":"Peso","type":"CUSTO","unit":"kg"},
+        {"id":"C5","name":"Construcao","type":"BENEFICIO","unit":"nota_1_10"}
+      ],
+      "products": [
+        {
+          "id": "notebook_a",
+          "name": "Notebook A",
+          "values": {"C1":8500,"C2":4200,"C3":9,"C4":1.4,"C5":8}
+        }
+      ]
+    },
+    {
+      "id": "smartphones",
+      "name": "Smartphones Premium",
+      "criteria": [
+        {"id":"C1","name":"Desempenho","type":"BENEFICIO","unit":"Geekbench"},
+        {"id":"C2","name":"Preco","type":"CUSTO","unit":"BRL"},
+        {"id":"C3","name":"Camera","type":"BENEFICIO","unit":"nota_1_10"},
+        {"id":"C4","name":"Bateria","type":"BENEFICIO","unit":"a_definir"},
+        {"id":"C5","name":"Armazenamento","type":"BENEFICIO","unit":"GB"}
+      ],
+      "products": [
+        {
+          "id": "smartphone_a",
+          "name": "Smartphone A",
+          "values": {"C1":7000,"C2":3800,"C3":8,"C4":5000,"C5":256}
+        }
+      ]
+    }
+  ]
+}
+\end{lstlisting}
+
+A chave \texttt{categories} reúne as categorias. Em cada uma, \texttt{criteria}
+define os critérios e \texttt{products} reúne os produtos. O objeto
+\texttt{values} associa o identificador de cada critério ao valor do produto,
+representando as avaliações do modelo conceitual.
+
+O campo \texttt{pairwiseMatrix}, mostrado como possibilidade no enunciado,
+não integra este exemplo inicial porque a equipe propõe construir a matriz
+com os julgamentos informados pelo usuário durante a execução do aplicativo.
+
+% ==========================================
+% 7. PLANEJAMENTO DA INTEGRACAO REMOTA
+% ==========================================
+\section*{7. Planejamento da Integração Remota}
+
+\subsection*{7.1. Tecnologia Proposta}
+
+Propõe-se utilizar Firebase Firestore como fonte remota dos dados. A proposta
+é manter uma coleção \texttt{categories}, com documentos para \texttt{notebooks}
+e \texttt{smartphones}, contendo os critérios e os produtos correspondentes.
+É uma estrutura inicial, sujeita a ajustes conforme as necessidades da equipe.
+
+\subsection*{7.2. Fluxo de Consulta}
+
+\begin{enumerate}
+\item O usuário seleciona uma categoria na interface Android.
+\item O ViewModel solicita os dados ao Repository.
+\item O Repository consulta a categoria no Firestore.
+\item Os dados recebidos são convertidos em objetos utilizados pela aplicação.
+\item A interface apresenta os produtos e critérios disponíveis.
+\item Após os julgamentos do usuário, os motores AHP e TOPSIS processam os dados localmente.
+\end{enumerate}
+
+\subsection*{7.3. Tratamento de Falhas e Cache Local}
+
+Como estratégia inicial, propõe-se utilizar o cache local do Firestore
+para permitir o acesso a dados previamente carregados. O aplicativo
+deverá tratar falhas de conexão e informar ao usuário quando não for
+possível consultar os dados remotos.
+
+% ==========================================
+% 8. ARQUITETURA -- RESPONSAVEL: DEV ANDROID
+% ==========================================
+\section*{8. Arquitetura do Sistema}
+
+O aplicativo será desenvolvido para Android em Kotlin, com interface em Jetpack
+Compose (Material 3), seguindo o padrão arquitetural MVVM (\textit{Model--View--ViewModel}).
+A arquitetura separa a interface, o gerenciamento de estado, o processamento
+matemático e o acesso aos dados em camadas com responsabilidades bem definidas,
+atendendo aos requisitos RNF02, RNF03 e RNF04.
+
+\subsection*{8.1. Visão Geral das Camadas}
+
+A \autoref{fig:arquitetura-mvvm} apresenta as camadas e as dependências entre
+elas. A comunicação ocorre sempre de cima para baixo: a interface observa os
+estados expostos pelos ViewModels e envia a eles as ações do usuário; os
+ViewModels recorrem ao repositório para obter dados e aos motores de domínio
+para calcular os resultados.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{01-arquitetura-mvvm.png}
+\caption{Arquitetura MVVM do aplicativo: telas Compose, ViewModels, domínio e dados.}
+\label{fig:arquitetura-mvvm}
+\end{figure}
+
+\begin{description}[leftmargin=0cm,style=nextline]
+\item[\textbf{View (Jetpack Compose)}]
+Contém as oito telas do aplicativo: Splash, Categorias, Produtos, Detalhes do
+produto, Matriz AHP, Critérios, Resumo e Resultado. As telas são reativas e não
+executam cálculos nem acessam a fonte de dados. Apenas a Splash não possui
+ViewModel, pois exibe somente a identidade visual durante a inicialização.
+
+\item[\textbf{ViewModel}]
+Mantém o estado da interface e recebe as ações do usuário. Cada ViewModel expõe
+um \texttt{StateFlow} com os estados \texttt{Idle}, \texttt{Success} e
+\texttt{Error}, e dispara as operações de rede e de cálculo fora da \textit{Main Thread}
+(corrotinas), preservando a responsividade da interface.
+
+\item[\textbf{Domínio (Kotlin puro)}]
+Reúne os motores \texttt{AhpEngine} e \texttt{TopsisEngine}. Por não dependerem
+de classes do Android, podem ser verificados com testes unitários simples,
+usando como caso de teste a simulação numérica do documento de fórmulas.
+
+\item[\textbf{Dados}]
+O \texttt{DecisionRepository} consulta a fonte remota (API ou Firebase),
+desserializa o conteúdo e o converte nas entidades do aplicativo
+(\texttt{CategoryData} e \texttt{Product}). É o único componente que conhece a
+origem dos dados.
+\end{description}
+
+\subsection*{8.2. Responsabilidades dos ViewModels}
+
+Foram previstos três ViewModels, divididos conforme o escopo do estado que
+mantêm:
+
+\begin{itemize}
+\item \texttt{CategoryViewModel}: carrega as categorias e os produtos da
+categoria escolhida, atendendo às telas Categorias e Produtos;
+\item \texttt{ProductDetailViewModel}: mantém o produto selecionado para a tela
+de Detalhes;
+\item \texttt{DecisionViewModel}: mantém a sessão de avaliação, isto é, a matriz
+de julgamentos de Saaty, os pesos, a matriz de decisão e o ranking. Atende às
+telas Matriz AHP, Critérios, Resumo e Resultado.
+\end{itemize}
+
+O \texttt{DecisionViewModel} é o único ponto de contato entre as telas e os
+motores de cálculo. Seu escopo coincide com o grafo de avaliação da navegação
+(Seção 9), de modo que a sessão é descartada ao iniciar uma nova avaliação.
+Isso é coerente com a proposta da Seção 4.4, na qual julgamentos, pesos e
+resultados permanecem apenas no estado da aplicação.
+
+\subsection*{8.3. Fluxo de Dados de uma Avaliação}
+
+A \autoref{fig:fluxo-dados} mostra o percurso de uma avaliação, dividido em três
+etapas: carga dos dados, ponderação dos critérios (AHP) e ranqueamento das
+alternativas (TOPSIS).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{03-fluxo-de-dados.png}
+\caption{Fluxo de dados de uma avaliação, da fonte remota ao ranking.}
+\label{fig:fluxo-dados}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{Carga dos dados.} O \texttt{DecisionRepository} obtém o JSON da
+fonte remota e o converte em \texttt{CategoryData}, que é entregue ao
+\texttt{DecisionViewModel}, que passa a manter a sessão de avaliação.
+\item \textbf{Ponderação (AHP).} O usuário ajusta a matriz de comparação
+pareada na tela Matriz AHP. O \texttt{AhpEngine} calcula os pesos, o
+autovalor máximo $\lambda_{\max}$, o índice de consistência (IC) e a razão de
+consistência (RC). Se a RC for aceitável, o fluxo segue para a tela Critérios,
+na qual são informados ou revisados os valores de cada produto.
+\item \textbf{Ranqueamento (TOPSIS).} Na tela Resumo, o usuário revisa os
+dados e solicita o processamento. O \texttt{TopsisEngine} recebe a matriz de
+decisão $X$ e os pesos $w$ e calcula as soluções ideais $A^{+}$ e $A^{-}$, as
+distâncias $d^{+}$ e $d^{-}$ e o coeficiente de proximidade $CC_i$. O ranking
+resultante é apresentado na tela Resultado.
+\end{enumerate}
+
+\subsection*{8.4. Regras de Domínio nos Motores}
+
+As regras abaixo são implementadas nos motores e determinam o comportamento
+exibido pela interface.
+
+\begin{itemize}
+\item \textbf{Matriz recíproca.} A matriz de comparação deve satisfazer
+$a_{ii}=1$ e $a_{ji}=1/a_{ij}$, com tolerância numérica de $10^{-6}$.
+\item \textbf{Pesos.} Os pesos dos critérios são obtidos pela média geométrica
+das linhas da matriz, normalizada para somar 1.
+\item \textbf{Consistência.} $RC = IC/RI$, com $IC=(\lambda_{\max}-n)/(n-1)$
+e $RI$ dado pela tabela de Saaty. Para $n=5$ critérios, $RI=1{,}12$.
+\item \textbf{Bloqueio por inconsistência.} Se $RC > 0{,}10$, a interface exibe
+um alerta visual e não permite avançar para o ranking; o usuário permanece na
+tela Matriz AHP para revisar os julgamentos (RF05).
+\item \textbf{Critérios de benefício e custo.} No TOPSIS, para critérios de
+benefício, $A^{+}$ é o maior valor da coluna e $A^{-}$ o menor; para critérios
+de custo, os papéis se invertem.
+\item \textbf{Ranking.} As alternativas são ordenadas de forma decrescente por
+$CC_i$, e a primeira recebe destaque visual (RF08).
+\end{itemize}
+
+% NOTA PARA O GRUPO: o enunciado (v2) descreve "normalizacao das colunas e
+% media das linhas" para os pesos AHP, mas o documento de formulas e o codigo
+% de referencia usam media geometrica. O texto acima segue a referencia;
+% confirmar com o grupo antes da entrega.
+
+\subsection*{8.5. Tratamento de Estados e Erros}
+
+Cada ViewModel traduz o resultado das operações em estados observáveis pela
+interface. O estado \texttt{Error} é usado, por exemplo, quando a fonte remota
+está indisponível (Seção 7.3) ou quando a matriz informada não é válida. Nesses
+casos, a tela correspondente apresenta uma mensagem ao usuário, sem
+interromper a aplicação.
+
+% ==========================================
+% 9. NAVEGACAO -- RESPONSAVEL: DEV ANDROID
+% ==========================================
+\section*{9. Modelagem da Navegação}
+
+A navegação entre as telas será gerenciada por um \texttt{NavHost} do
+Navigation Compose. A \autoref{fig:navegacao} apresenta o fluxo entre as oito
+telas, com destaque para o grafo de avaliação, que agrupa as etapas
+do processo AHP-TOPSIS.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{02-navegacao.png}
+\caption{Diagrama de navegação entre as telas do aplicativo.}
+\label{fig:navegacao}
+\end{figure}
+
+\subsection*{9.1. Descrição do Fluxo}
+
+\begin{enumerate}
+\item \textbf{Splash:} exibida ao abrir o aplicativo; após 2 segundos, segue
+automaticamente para Categorias e não permanece no histórico de navegação.
+\item \textbf{Categorias:} lista as categorias disponíveis (RF01).
+\item \textbf{Produtos:} apresenta os produtos da categoria escolhida (RF02).
+A partir daqui é possível abrir a tela de \textbf{Detalhes} de um produto e
+retornar a Produtos, ou iniciar a avaliação.
+\item \textbf{Matriz AHP:} o usuário informa os julgamentos na escala de Saaty
+(RF03). Se $RC \le 0{,}10$, pode avançar; se $RC > 0{,}10$, permanece na tela
+com um alerta (RF05).
+\item \textbf{Critérios:} avaliação dos produtos em cada critério (RF06).
+\item \textbf{Resumo:} revisão dos dados antes do processamento (RF10). A ação
+\textit{Processar} executa o TOPSIS.
+\item \textbf{Resultado:} ranking, coeficientes e destaque da melhor
+alternativa (RF08). A ação \textit{Nova avaliação} retorna a Categorias.
+\end{enumerate}
+
+\subsection*{9.2. Regras de Navegação}
+
+\begin{itemize}
+\item As telas Matriz AHP, Critérios, Resumo e Resultado formam um grafo de
+navegação aninhado, que compartilha a mesma instância do
+\texttt{DecisionViewModel} (Seção 8.2).
+\item O botão \textit{Voltar} retrocede um passo no grafo; a Splash não entra
+no histórico.
+\item \textit{Nova avaliação} retorna a Categorias e descarta o
+\texttt{DecisionViewModel}, de modo que a nova avaliação começa sem dados da
+anterior.
+\item O avanço da Matriz AHP para Critérios depende da validação de
+consistência, não apenas de uma ação do usuário.
+\end{itemize}
+
+% ==========================================
+% 10. PROTOTIPAGEM -- RESPONSAVEL: DESIGNER/UX
+% ==========================================
+\section*{10. Prototipagem de Interfaces}
+
+O design do aplicativo foi pensado para que uma decisão com vários critérios,
+que costuma ser trabalhosa, se torne um caminho simples e guiado, com uma ação
+principal por tela. A organização do fluxo (comparar critérios, avaliar produtos
+e ver o ranking) foi inspirada na proposta apresentada pelo professor, e a parte
+visual foi adaptada à identidade da YHGF Technology. As telas foram prototipadas
+no Figma em formato de celular, e o protótipo navegável permite percorrer o
+fluxo completo por meio do
+\href{https://www.figma.com/proto/SiElY9rQQJitXIr9q64mBf/Untitled?node-id=38-3&t=e516FkurQFa9xjXv-1&scaling=scale-down&content-scaling=fixed&page-id=0\%3A1&starting-point-node-id=38\%3A3&show-proto-sidebar=1}{\underline{link do protótipo}}.
+
+\subsection*{10.1. Identidade Visual}
+
+\begin{description}[leftmargin=0cm,style=nextline]
+\item[\textbf{Paleta de cores}]
+O roxo escuro do logotipo é a cor principal, aplicada em títulos, botões de ação
+e destaques, para que o aplicativo seja reconhecido como parte da marca. O lilás
+claro foi escolhido para os cartões, pois agrupa as informações sem pesar
+visualmente e mantém bom contraste com o texto escuro. O roxo acinzentado ficou
+reservado para a barra de navegação inferior, que assim se distingue do conteúdo
+e permanece sempre no mesmo lugar. O fundo branco garante legibilidade e deixa
+as cores da marca em evidência.
+
+\item[\textbf{Tipografia}]
+O texto corrido usa a fonte Inter, desenhada para leitura em telas pequenas,
+com boa clareza em tamanhos reduzidos. Peso e tamanho variam para criar
+hierarquia: títulos em negrito, informações de apoio em cinza e números
+importantes em destaque.
+
+\item[\textbf{Ícones}]
+Foram adotados ícones de traço fino e estilo uniforme. Casa, histórico e
+engrenagem são símbolos que a maioria dos usuários já reconhece. Para as
+categorias, usam-se notebook, celular e carro, que representam o assunto de
+cada cartão de forma imediata.
+\end{description}
+
+\subsection*{10.2. Telas do Protótipo}
+
+A \autoref{fig:proto-telas-1} e a \autoref{fig:proto-telas-2} apresentam as
+telas do protótipo, na ordem em que aparecem no fluxo de uso.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.23\textwidth}\centering
+\includegraphics[width=\linewidth]{proto_splash.png}\\[2pt]{\small Splash}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\textwidth}\centering
+\includegraphics[width=\linewidth]{proto_categorias.png}\\[2pt]{\small Categorias}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\textwidth}\centering
+\includegraphics[width=\linewidth]{proto_selecao.png}\\[2pt]{\small Seleção}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\textwidth}\centering
+\includegraphics[width=\linewidth]{proto_comparacao.png}\\[2pt]{\small Comparação de critérios}
+\end{minipage}
+\caption{Protótipo: telas Splash, Categorias, Seleção e Comparação de critérios.}
+\label{fig:proto-telas-1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.23\textwidth}\centering
+\includegraphics[width=\linewidth]{proto_avaliacao.png}\\[2pt]{\small Avaliação dos produtos}
+\end{minipage}\hspace{0.04\textwidth}
+\begin{minipage}[t]{0.23\textwidth}\centering
+\includegraphics[width=\linewidth]{proto_resumo.png}\\[2pt]{\small Resumo}
+\end{minipage}\hspace{0.04\textwidth}
+\begin{minipage}[t]{0.23\textwidth}\centering
+\includegraphics[width=\linewidth]{proto_ranking.png}\\[2pt]{\small Ranking final}
+\end{minipage}
+\caption{Protótipo: telas Avaliação dos produtos, Resumo e Ranking final.}
+\label{fig:proto-telas-2}
+\end{figure}
+
+\subsection*{10.3. Funcionamento das Telas}
+
+\begin{description}[leftmargin=0cm,style=nextline]
+\item[\textbf{Splash}]
+Apresenta o logotipo, a frase ``Decida com clareza.'' e um indicador de
+carregamento. Serve para apresentar a marca antes de levar o usuário às
+categorias, sem exigir nenhuma ação.
+
+\item[\textbf{Categorias}]
+É a tela principal. No topo ficam o logotipo e a engrenagem de configurações.
+Abaixo, a pergunta ``O que você quer avaliar hoje?'' orienta o usuário, e a
+barra de busca permite achar uma categoria digitando. Os \textit{chips} de
+recomendados (Notebooks, Celulares, Carros) oferecem atalhos para os assuntos
+mais comuns, e os cartões listam todas as categorias, com ícone e descrição
+curta. A seta à direita de cada cartão indica que ele leva à próxima etapa. A
+barra inferior dá acesso a início, histórico e configurações.
+
+\item[\textbf{Seleção (Produtos)}]
+O usuário escolhe quais produtos quer comparar. Cada opção aparece em um cartão
+com o ícone do produto, seu nome e detalhes, e o ícone de menu, que indica que a
+opção pode ser editada ou reordenada. O botão tracejado ``Adicionar opção''
+inclui novos itens, e o aviso abaixo lembra que são necessárias pelo menos duas
+opções. O botão ``Começar avaliação'', com o ícone de \textit{play}, é o único
+destaque da tela e inicia o processo.
+
+\item[\textbf{Comparação de critérios (Matriz AHP)}]
+Aqui o usuário define o que mais importa para ele. Cada cartão compara dois
+critérios (por exemplo, preço e desempenho) com um controle deslizante em escala
+de 1 a 9, correspondente à escala de Saaty. O texto central muda conforme a
+posição, como ``3 (pouco melhor)'', para que o significado do número fique claro.
+Um cartão mostra a razão de consistência, que indica se as respostas são
+coerentes entre si, e abaixo aparecem os pesos calculados de cada critério em
+barras. O botão ``Avaliar produtos'' leva à próxima etapa.
+
+\item[\textbf{Avaliação dos produtos (Critérios)}]
+O usuário dá uma nota a cada produto, critério por critério. O topo mostra o
+andamento (``Critério 1 de 5'' e ``20\% concluído'') e uma barra segmentada.
+Cada cartão traz o nome do produto, as principais especificações e uma etiqueta
+com seu destaque. Os botões de mais e menos ajustam a nota com precisão, sem
+depender de digitação. O botão ``Próximo critério'' avança até todos os critérios
+serem avaliados.
+
+\item[\textbf{Resumo}]
+Reúne tudo para conferência antes do cálculo: os pesos dos critérios e a matriz
+de decisão, com os valores de cada produto. A etiqueta com a razão de
+consistência confirma que os dados são confiáveis. O botão ``Calcular ranking''
+processa as informações.
+
+\item[\textbf{Ranking final (Resultado)}]
+Mostra o resultado de forma direta. A melhor opção ganha um cartão em destaque,
+com o troféu, o índice de proximidade em número grande e a porcentagem de
+afinidade. As demais opções aparecem em ordem logo abaixo, com seus índices. O
+botão ``Ver detalhes da análise'' permite entender como o resultado foi obtido.
+\end{description}
+
+\subsection*{10.4. Componentes de Interface por Tela}
+
+A \autoref{tab:proto-ferramentas} relaciona cada tela aos principais componentes
+do Jetpack Compose e às técnicas previstas para a implementação, em linha com a
+arquitetura descrita na Seção 8.
+
+\begin{longtable}{|p{0.27\textwidth}|p{0.63\textwidth}|}
+\caption{Principais ferramentas utilizadas em cada tela.}
+\label{tab:proto-ferramentas} \\
+\hline
+\textbf{Tela} & \textbf{Principais ferramentas} \\ \hline
+\endfirsthead
+\hline
+\textbf{Tela} & \textbf{Principais ferramentas} \\ \hline
+\endhead
+Splash & Box, rememberInfiniteTransition, graphicsLayer, LaunchedEffect, popUpTo \\ \hline
+Categorias & Scaffold, OutlinedTextField, LazyColumn, Card, NavigationBar \\ \hline
+Seleção & LazyColumn (com key), Card, IconButton, Button \\ \hline
+Comparação de critérios & Slider, AnimatedContent, Card, ViewModel e StateFlow \\ \hline
+Avaliação dos produtos & LinearProgressIndicator, Card, IconButton (+ e $-$), \textit{state hoisting} \\ \hline
+Resumo & Card, Row e Column (matriz), corrotinas no cálculo \\ \hline
+Ranking & Card, LazyColumn, animações, casos de uso (TOPSIS) \\ \hline
+\end{longtable}
+
+% ==========================================
+% 11. CRONOGRAMA -- RESPONSAVEL: LIDER
+% ==========================================
+\section*{11. Planejamento e Divisão de Responsabilidades}
+
+O desenvolvimento do projeto está organizado em cinco etapas,
+contemplando um período de aproximadamente um mês, desde a
+implementação inicial até a apresentação final. Segue o cronograma:
+
+\begin{longtable}{|p{0.12\textwidth}|p{0.31\textwidth}|p{0.24\textwidth}|p{0.25\textwidth}|}
+\hline
+\textbf{Semana} & \textbf{Atividades} & \textbf{Responsáveis} & \textbf{Entregas} \\ \hline
+
+\textbf{1ª e 2ª}
+&
+Desenvolvimento do aplicativo, integração dos componentes e
+realização das validações iniciais.
+&
+Líder, Engenheiro de Dados e Desenvolvedor Android.
+&
+Versão funcional do aplicativo.
+\\ \hline
+
+\textbf{3ª}
+&
+Realização dos testes finais, análise para aprovação e elaboração
+do material de apresentação.
+&
+Todos os membros.
+&
+Aplicativo para análise, relatório de aprovação, slides da
+apresentação e documentação final do trabalho.
+\\ \hline
+
+\textbf{4ª}
+&
+Manutenção, correções e realização de retrabalhos, caso necessário.
+&
+Líder e Engenheiro de Dados.
+&
+Aplicativo finalizado e relatório de correções.
+\\ \hline
+
+\textbf{5ª}
+&
+Apresentação final do trabalho.
+&
+Todos os membros.
+&
+Apresentação do projeto.
+\\ \hline
+
+\end{longtable}
+
+\noindent\textbf{Início previsto:} 11/11/2026.
+
+\noindent\textbf{Observação:} A quarta semana será reservada para
+eventuais ajustes identificados durante a etapa de análise e
+aprovação, garantindo que o aplicativo esteja finalizado antes
+da apresentação.
+
+
+\end{document}
