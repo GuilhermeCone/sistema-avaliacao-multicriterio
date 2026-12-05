@@ -257,6 +257,35 @@ class DecisionViewModelTopsisTest {
     }
 
     @Test
+    fun `processar inconsistente cancela job anterior em andamento e nunca sobrescreve o Error com Success`() = runTest {
+        val padrao = StandardTestDispatcher(kotlinx.coroutines.test.TestCoroutineScheduler())
+        val vm = criarVm(padrao)
+        vm.iniciarSessao("notebooks")
+        mainRule.dispatcher.scheduler.runCurrent()
+        padrao.scheduler.advanceUntilIdle()
+        mainRule.dispatcher.scheduler.advanceUntilIdle()
+
+        val emissoes = mutableListOf<UiState<ResultadoDecisao>>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.resultado.collect { emissoes += it }
+        }
+        vm.processar() // job fica pendente no dispatcherPadrao
+        mainRule.dispatcher.scheduler.advanceUntilIdle()
+        assertEquals(UiState.Loading, vm.resultado.value)
+
+        vm.tornarInconsistente()
+        vm.processar()
+        padrao.scheduler.advanceUntilIdle()
+        mainRule.dispatcher.scheduler.advanceUntilIdle()
+        padrao.scheduler.advanceUntilIdle()
+        mainRule.dispatcher.scheduler.advanceUntilIdle()
+
+        assertTrue(vm.resultado.value is UiState.Error)
+        assertTrue(emissoes.none { it is UiState.Success })
+        assertTrue(emissoes.last() is UiState.Error)
+    }
+
+    @Test
     fun `processar duas vezes gera o mesmo ranking`() {
         val vm = criarVm()
         vm.iniciarEAguardar()

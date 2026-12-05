@@ -181,6 +181,7 @@ class DecisionViewModel(
     }
 
     fun processar() {
+        jobProcessamento?.cancel()
         val atual = (_sessao.value as? UiState.Success)?.dados
         if (atual == null) {
             _resultado.value = UiState.Error("Inicie uma avaliação antes de processar.")
@@ -197,7 +198,6 @@ class DecisionViewModel(
             )
             return
         }
-        jobProcessamento?.cancel()
         _resultado.value = UiState.Loading
         jobProcessamento = viewModelScope.launch {
             _resultado.value = try {
