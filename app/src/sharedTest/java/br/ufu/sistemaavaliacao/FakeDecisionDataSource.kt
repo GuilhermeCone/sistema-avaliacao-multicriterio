@@ -7,8 +7,21 @@ import br.ufu.sistemaavaliacao.data.repository.DecisionDataSource
 
 class FakeDecisionDataSource(
     private val categorias: Result<List<Categoria>> = Result.success(emptyList()),
-    private val dados: Map<String, Result<CategoryData>> = emptyMap()
+    private val dados: Map<String, Result<CategoryData>> = emptyMap(),
+    private val falhasCategorias: Int = 0,
+    private val falhasDadosCategoria: Int = 0
 ) : DecisionDataSource {
+
+    companion object {
+        /** Fonte falsa com as 2 categorias e os dados de notebooks e smartphones do [TestData]. */
+        fun padrao() = FakeDecisionDataSource(
+            categorias = Result.success(TestData.categorias),
+            dados = mapOf(
+                "notebooks" to Result.success(TestData.notebooks),
+                "smartphones" to Result.success(TestData.smartphones)
+            )
+        )
+    }
 
     var chamadasCategorias = 0
         private set
@@ -19,11 +32,17 @@ class FakeDecisionDataSource(
 
     override suspend fun carregarCategorias(): Result<List<Categoria>> {
         chamadasCategorias++
+        if (chamadasCategorias <= falhasCategorias) {
+            return Result.failure(IllegalStateException("Falha simulada ao carregar categorias."))
+        }
         return categorias
     }
 
     override suspend fun carregarDadosCategoria(categoriaId: String): Result<CategoryData> {
         chamadasDadosCategoria++
+        if (chamadasDadosCategoria <= falhasDadosCategoria) {
+            return Result.failure(IllegalStateException("Falha simulada ao carregar dados da categoria."))
+        }
         return dados[categoriaId]
             ?: Result.failure(IllegalStateException("Categoria '$categoriaId' não encontrada."))
     }

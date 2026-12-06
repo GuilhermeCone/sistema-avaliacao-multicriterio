@@ -8,6 +8,8 @@ import br.ufu.sistemaavaliacao.data.model.Produto
 /** Dados de teste espelhando exatamente o FirestoreSeeder. */
 object TestData {
 
+    val categorias: List<Categoria> get() = listOf(notebooks.categoria, smartphones.categoria)
+
     val notebooks: CategoryData = CategoryData(
         categoria = Categoria(
             id = "notebooks",
