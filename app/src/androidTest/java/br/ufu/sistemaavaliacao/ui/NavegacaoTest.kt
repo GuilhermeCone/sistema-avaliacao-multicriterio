@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.espresso.Espresso
+import androidx.test.espresso.NoActivityResumedException
 import br.ufu.sistemaavaliacao.FakeDecisionDataSource
 import org.junit.Rule
 import org.junit.Test
@@ -42,7 +43,7 @@ class NavegacaoTest {
         rule.onNodeWithText("O que você quer avaliar hoje?").assertIsDisplayed()
         try {
             Espresso.pressBack()
-        } catch (_: Throwable) {
+        } catch (_: NoActivityResumedException) {
             // sem destino anterior a activity encerra; o importante é não exibir o Splash
         }
         rule.onNodeWithText("Decida com clareza.").assertDoesNotExist()

@@ -35,6 +35,10 @@ class EscalaSaatyTest {
         assertEquals("5 (melhor)", EscalaSaaty.rotulo(5.0))
         assertEquals("9 (extremamente melhor)", EscalaSaaty.rotulo(9.0))
         assertEquals("3 (pouco melhor)", EscalaSaaty.rotulo(1 / 3.0))
+        assertEquals("7 (muito melhor)", EscalaSaaty.rotulo(7.0))
+        assertEquals("7 (muito melhor)", EscalaSaaty.rotulo(1 / 7.0))
+        assertEquals("2 (intermediário)", EscalaSaaty.rotulo(2.0))
+        assertEquals("8 (intermediário)", EscalaSaaty.rotulo(1 / 8.0))
     }
 
     @Test

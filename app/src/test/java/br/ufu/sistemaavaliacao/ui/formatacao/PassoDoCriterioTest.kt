@@ -24,4 +24,16 @@ class PassoDoCriterioTest {
     fun `lista vazia devolve 1`() {
         assertEquals(1.0, passoDoCriterio("R$", emptyList()), 0.0)
     }
+
+    @Test
+    fun `maximo zero ou negativo devolve o minimo 0,1`() {
+        assertEquals(0.1, passoDoCriterio("kg", listOf(0.0)), 1e-12)
+        assertEquals(0.1, passoDoCriterio("kg", listOf(-5.0, -2.0)), 1e-12)
+    }
+
+    @Test
+    fun `NaN e ignorado`() {
+        assertEquals(500.0, passoDoCriterio("R$", listOf(Double.NaN, 9247.0)), 1e-9)
+        assertEquals(1.0, passoDoCriterio("R$", listOf(Double.NaN)), 0.0)
+    }
 }

@@ -35,6 +35,6 @@ class FormatadoresTest {
     @Test
     fun `resultados nao contem espaco nao separavel`() {
         val s = Formatadores.valorComUnidade(1234567.0, "R$")
-        assertEquals(false, s.contains(' ') || s.contains(' '))
+        assertEquals(false, s.contains('\u00A0') || s.contains('\u202F'))
     }
 }

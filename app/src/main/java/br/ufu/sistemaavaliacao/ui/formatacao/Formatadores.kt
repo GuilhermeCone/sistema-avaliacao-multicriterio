@@ -14,7 +14,7 @@ object Formatadores {
         roundingMode = RoundingMode.HALF_UP
     }
 
-    private fun limpar(texto: String) = texto.replace(' ', ' ').replace(' ', ' ')
+    private fun limpar(texto: String) = texto.replace('\u00A0', ' ').replace('\u202F', ' ')
 
     fun valorComUnidade(valor: Double, unidade: String): String {
         if (!valor.isFinite()) return TRACO

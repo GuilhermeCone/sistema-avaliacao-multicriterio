@@ -29,8 +29,8 @@ fun BotaoPrincipal(
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            disabledContainerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f),
-            disabledContentColor = MaterialTheme.colorScheme.onSecondary
+            disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            disabledContentColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
         )
     ) {
         if (carregando) {
