@@ -11,6 +11,10 @@ fun fabricaCategory(fonte: DecisionDataSource): ViewModelProvider.Factory = view
     initializer { CategoryViewModel(fonte) }
 }
 
-fun fabricaDecision(fonte: DecisionDataSource): ViewModelProvider.Factory = viewModelFactory {
-    initializer { DecisionViewModel(fonte) }
-}
+/** Com [categoriaId] a sessão é iniciada na criação do ViewModel (uma única vez por instância). */
+fun fabricaDecision(fonte: DecisionDataSource, categoriaId: String? = null): ViewModelProvider.Factory =
+    viewModelFactory {
+        initializer {
+            DecisionViewModel(fonte).also { if (categoriaId != null) it.iniciarSessao(categoriaId) }
+        }
+    }
