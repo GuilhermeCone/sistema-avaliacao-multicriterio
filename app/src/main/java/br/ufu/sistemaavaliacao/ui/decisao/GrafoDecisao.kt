@@ -21,6 +21,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import br.ufu.sistemaavaliacao.data.repository.DecisionDataSource
 import br.ufu.sistemaavaliacao.ui.Rotas
+import br.ufu.sistemaavaliacao.ui.avaliacao.AvaliacaoScreen
 import br.ufu.sistemaavaliacao.ui.fabricaDecision
 import br.ufu.sistemaavaliacao.ui.matriz.MatrizAhpScreen
 import br.ufu.sistemaavaliacao.ui.selecao.SelecaoScreen
@@ -71,9 +72,28 @@ fun NavGraphBuilder.grafoDecisao(navController: NavHostController, fonte: Decisi
                 }
             }
         }
-        // Placeholder até a Task 7: sem destino registrado o navigate(AVALIACAO) quebraria.
         composable(Rotas.AVALIACAO) { entrada ->
-            TelaDoGrafo(navController, entrada, fonte) { _, _ -> Text("Avaliação") }
+            TelaDoGrafo(navController, entrada, fonte) { vm, categoriaId ->
+                val sessao by vm.sessao.collectAsStateWithLifecycle()
+                SessaoGuard(
+                    estado = sessao,
+                    onSemSessao = { voltarParaCategorias(navController) },
+                    onTentarNovamente = { categoriaId?.let(vm::iniciarSessao) }
+                ) { dados ->
+                    AvaliacaoScreen(
+                        sessao = dados,
+                        onValor = vm::definirValor,
+                        onProximo = vm::proximoCriterio,
+                        onAnterior = vm::criterioAnterior,
+                        onVoltar = { navController.popBackStack() },
+                        onConcluir = { navController.navigate(Rotas.RESUMO) }
+                    )
+                }
+            }
+        }
+        // Placeholder até a Task 8: sem destino registrado o navigate(RESUMO) quebraria.
+        composable(Rotas.RESUMO) { entrada ->
+            TelaDoGrafo(navController, entrada, fonte) { _, _ -> Text("Resumo") }
         }
     }
 }
