@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import br.ufu.sistemaavaliacao.data.repository.DecisionDataSource
 import br.ufu.sistemaavaliacao.ui.categorias.CategoriasRoute
+import br.ufu.sistemaavaliacao.ui.decisao.grafoDecisao
 import br.ufu.sistemaavaliacao.ui.splash.SplashScreen
 import br.ufu.sistemaavaliacao.ui.theme.SistemaAvaliacaoTheme
 import br.ufu.sistemaavaliacao.viewmodel.CategoryViewModel
@@ -29,6 +30,7 @@ fun CompareAiApp(fonte: DecisionDataSource, splashMs: Long = 2_000L) {
                     navController.navigate(Rotas.grafoDecisao(id))
                 }
             }
+            grafoDecisao(navController, fonte)
         }
     }
 }
