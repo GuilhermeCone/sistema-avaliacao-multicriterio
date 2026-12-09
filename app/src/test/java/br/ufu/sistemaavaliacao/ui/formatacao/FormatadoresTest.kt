@@ -14,6 +14,14 @@ class FormatadoresTest {
     }
 
     @Test
+    fun `valorComUnidade em reais usa duas casas so quando ha centavos`() {
+        assertEquals("R$ 2.692,80", Formatadores.valorComUnidade(2692.8, "R$"))
+        assertEquals("R$ 2.692,85", Formatadores.valorComUnidade(2692.85, "R$"))
+        assertEquals("R$ 4.575", Formatadores.valorComUnidade(4575.0, "R$"))
+        assertEquals("R$ 4.575", Formatadores.valorComUnidade(4574.999, "R$"))
+    }
+
+    @Test
     fun `valorComUnidade com NaN nao lanca`() {
         assertEquals("—", Formatadores.valorComUnidade(Double.NaN, "R$"))
     }

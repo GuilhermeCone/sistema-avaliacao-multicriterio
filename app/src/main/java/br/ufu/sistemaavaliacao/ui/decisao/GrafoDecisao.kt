@@ -109,6 +109,11 @@ fun NavGraphBuilder.grafoDecisao(navController: NavHostController, fonte: Decisi
                 var aguardando by rememberSaveable { mutableStateOf(false) }
                 LaunchedEffect(aguardando) {
                     if (!aguardando) return@LaunchedEffect
+                    // Após morte do processo, `aguardando` é restaurado mas o cálculo se perdeu.
+                    if (vm.resultado.value is UiState.Idle) {
+                        aguardando = false
+                        return@LaunchedEffect
+                    }
                     // Lê o StateFlow, não o estado composto, que pode estar um quadro atrasado.
                     val fim = vm.resultado.first { it is UiState.Success || it is UiState.Error }
                     aguardando = false
