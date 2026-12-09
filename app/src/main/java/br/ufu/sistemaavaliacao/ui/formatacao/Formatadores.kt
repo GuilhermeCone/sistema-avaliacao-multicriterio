@@ -36,5 +36,9 @@ object Formatadores {
     fun indice(valor: Double): String =
         if (valor.isFinite()) limpar(formato("0.00").format(valor)) else TRACO
 
+    /** Quatro casas, para os valores pequenos das matrizes do TOPSIS. */
+    fun decimal4(valor: Double): String =
+        if (valor.isFinite()) limpar(formato("0.0000").format(valor)) else TRACO
+
     fun razaoConsistencia(rc: Double): String = indice(rc)
 }

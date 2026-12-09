@@ -37,4 +37,11 @@ class FormatadoresTest {
         val s = Formatadores.valorComUnidade(1234567.0, "R$")
         assertEquals(false, s.contains('\u00A0') || s.contains('\u202F'))
     }
+
+    @Test
+    fun decimal4UsaVirgulaEQuatroCasas() {
+        assertEquals("0,1235", Formatadores.decimal4(0.123456))
+        assertEquals("0,0000", Formatadores.decimal4(0.0))
+        assertEquals("—", Formatadores.decimal4(Double.NaN))
+    }
 }
