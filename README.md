@@ -20,9 +20,18 @@ O acesso ao Cloud Firestore exige `app/google-services.json` (do projeto Firebas
 ## Testes
 
 ```bash
-./gradlew testDebugUnitTest        # testes JVM (não precisam de google-services.json)
-./gradlew connectedDebugAndroidTest  # instrumentados (precisam de emulador/dispositivo)
+./gradlew testDebugUnitTest          # testes JVM (não precisam de google-services.json)
+./gradlew assembleDebugAndroidTest   # compila os testes instrumentados, sem emulador
+./gradlew connectedDebugAndroidTest  # testes de tela e E2E (precisam de emulador/dispositivo)
 ```
+
+Os testes instrumentados ficam em `app/src/androidTest/`: um por tela (`ui/`, com estado fixo) e os E2E do app inteiro (`e2e/`, com dados falsos, sem Firestore). Para rodar só os E2E:
+
+```bash
+./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.package=br.ufu.sistemaavaliacao.e2e
+```
+
+Os helpers usados pelos testes JVM e instrumentados (`TestData`, `FakeDecisionDataSource`) ficam em `app/src/sharedTest/`. Ao terminar, o `connectedDebugAndroidTest` desinstala o app do dispositivo (use `./gradlew installDebug` para reinstalar).
 
 ## Estrutura de pacotes
 
@@ -36,4 +45,6 @@ Pacote base `br.ufu.sistemaavaliacao` (`app/src/main/java/...`):
   - `data/remote/`: `FirestoreProvider` e `FirestoreSeeder`.
   - `data/repository/`: `DecisionDataSource` (interface) e `DecisionRepository` (Firestore).
 - `viewmodel/`: `UiState`, `CategoryViewModel`, `ProductDetailViewModel` e `DecisionViewModel`.
-- `ui/theme/`: tema Material 3. As telas e a navegação ainda não foram implementadas.
+- `ui/`: interface em Compose (Material 3). `CompareAiApp` e `Rotas` definem a navegação.
+  - Telas: `splash/`, `categorias/`, `selecao/`, `matriz/`, `avaliacao/`, `resumo/` e `ranking/` (ranking e detalhes da análise).
+  - `decisao/`: grafo aninhado da avaliação; `componentes/`, `formatacao/` e `theme/`: apoio visual.
