@@ -14,6 +14,14 @@ class FormatadoresTest {
     }
 
     @Test
+    fun `valorComUnidade em reais usa duas casas so quando ha centavos`() {
+        assertEquals("R$ 2.692,80", Formatadores.valorComUnidade(2692.8, "R$"))
+        assertEquals("R$ 2.692,85", Formatadores.valorComUnidade(2692.85, "R$"))
+        assertEquals("R$ 4.575", Formatadores.valorComUnidade(4575.0, "R$"))
+        assertEquals("R$ 4.575", Formatadores.valorComUnidade(4574.999, "R$"))
+    }
+
+    @Test
     fun `valorComUnidade com NaN nao lanca`() {
         assertEquals("—", Formatadores.valorComUnidade(Double.NaN, "R$"))
     }
@@ -36,5 +44,12 @@ class FormatadoresTest {
     fun `resultados nao contem espaco nao separavel`() {
         val s = Formatadores.valorComUnidade(1234567.0, "R$")
         assertEquals(false, s.contains('\u00A0') || s.contains('\u202F'))
+    }
+
+    @Test
+    fun decimal4UsaVirgulaEQuatroCasas() {
+        assertEquals("0,1235", Formatadores.decimal4(0.123456))
+        assertEquals("0,0000", Formatadores.decimal4(0.0))
+        assertEquals("—", Formatadores.decimal4(Double.NaN))
     }
 }

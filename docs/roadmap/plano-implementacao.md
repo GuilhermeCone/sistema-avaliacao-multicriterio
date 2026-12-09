@@ -14,6 +14,8 @@
 
 ## Estado do repositório (o que já existe — não recriar)
 
+> Retrato do início deste plano. Depois disso a UI foi implementada (`plano-ui.md`), e `FirestoreTest.kt` e o código temporário de validação da `MainActivity` foram removidos.
+
 - Pacote/`applicationId`: `br.ufu.sistemaavaliacao`; `minSdk 24`, Java 11, AGP 9.3.3, Kotlin 2.2.10, Compose BOM 2026.02.01.
 - `data/model`: `Categoria(id, nome, descricao)`, `Criterio(id, nome, descricao, tipo: String "BENEFICIO"|"CUSTO", unidade, ordem, categoriaId)`, `Produto(id, nome, modelo, fabricante, resumoSpecs, imagemUrl, categoriaId, valores: Map<String, Double>)`, `CategoryData(categoria, criterios, produtos)`.
 - `data/remote`: `FirestoreProvider` (cache persistente), `FirestoreSeeder` (popula 2 categorias, 10 critérios, **12 produtos: 6 notebooks e 6 smartphones**), `FirestoreTest` (sem uso).
@@ -445,14 +447,14 @@ fun novaAvaliacao()   // sessao e resultado voltam a Idle
 - [ ] **Step 1b: Cobertura dos testes unitários.** Conferir contra a tabela "Estratégia de testes" que cada classe de `domain/` e `viewmodel/` tem sua classe de teste; classe sem teste bloqueia a conclusão da task.
 - [ ] **Step 2: Pureza do domínio.** Run: `grep -rnE "import (android|androidx|com\.google\.firebase)" app/src/main/java/br/ufu/sistemaavaliacao/domain`. Expected: sem saída.
 - [x] **Step 3: Conferência manual com Firebase** (CONCLUÍDO em 05/12/2026: app rodado em emulador com `app/google-services.json`; logs `FIREBASE_VALIDACAO` mostram Notebooks e Smartphones com 5 critérios e 6 produtos cada): rodar o app e confirmar nos logs `FIREBASE_VALIDACAO` as 2 categorias e 6 produtos cada.
-- [ ] **Step 3b: Testes E2E do fluxo principal** (PENDENTE: ainda não existem UI nem NavHost, e a `MainActivity` não aceita `DecisionDataSource` injetado) (**pré-requisito:** UI e `NavHost` do plano seguinte prontos, e `MainActivity`/`NavHost` aceitando um `DecisionDataSource` injetado, para os testes usarem `FakeDecisionDataSource(TestData.notebooks)` em vez do Firestore). Em `app/src/androidTest/.../e2e/`, usando `createAndroidComposeRule<MainActivity>()`, `onNodeWithText`/`onNodeWithTag` e `waitUntil` para o Splash de 2 s. Dados determinísticos: `TestData.notebooks` (igual importância ⇒ ranking esperado da Task 9). Cenários:
-  1. **`fluxoCompletoAteORanking`** (`FluxoPrincipalE2ETest`): Splash → Categorias → toca "Notebooks" → mantém os 6 produtos selecionados → Matriz AHP (igual importância, RC 0, "Avançar" habilitado) → Avaliação "Critério 1 de 5" até "Critério 5 de 5" → Resumo (pesos, matriz de decisão e RC visíveis) → Ranking. Verifica: 1º colocado é `nb_ideapad_slim_3i` com destaque (cartão/troféu) e afinidade ≈ 55,8 % (CCi × 100); 6 itens em ordem decrescente.
+- [x] **Step 3b: Testes E2E do fluxo principal** (**substituído por `docs/roadmap/plano-ui.md`**, Task 9, onde está a descrição vigente). Em `app/src/androidTest/.../e2e/`, usando `createComposeRule()` com `CompareAiApp(fonteFake, splashMs = 0)` e `onNodeWithText`/`onNodeWithTag`/`waitUntil`. Dados determinísticos: `TestData.notebooks` (igual importância ⇒ ranking esperado da Task 9). Cenários:
+  1. **`fluxoCompletoAteORanking`** (`FluxoPrincipalE2ETest`): Splash → Categorias → toca "Notebooks" → mantém os 6 produtos selecionados → Matriz AHP (igual importância, RC 0, "Avançar" habilitado) → Avaliação "Critério 1 de 5" até "Critério 5 de 5" → Resumo (pesos, matriz de decisão e RC visíveis) → Ranking. Verifica: 1º colocado é `nb_ideapad_slim_3i` com destaque (cartão/troféu) e "56% de afinidade" (CCi × 100); 6 itens em ordem decrescente.
   2. **`menosDeDoisProdutosBloqueiaAvaliacao`** (`BloqueiosE2ETest`): na seleção, desmarca até restar 1 produto ⇒ botão de avançar desabilitado; marca outro ⇒ habilitado.
   3. **`matrizInconsistenteBloqueiaAvanco`** (`BloqueiosE2ETest`): na matriz AHP aplica os 10 julgamentos inconsistentes da Task 2 ⇒ alerta de RC > 0,10 visível e "Avançar" desabilitado; reajusta para igual importância ⇒ alerta some e habilita.
   4. **`novaAvaliacaoDescartaASessao`** (`FluxoPrincipalE2ETest`): do Ranking toca "Nova avaliação" ⇒ volta a Categorias; ao reabrir Notebooks a matriz AHP volta a igual importância e os 6 produtos a selecionados (sessão descartada).
   5. **`falhaNaRedeMostraErroERetry`** (`BloqueiosE2ETest`): fake falha na 1ª chamada ⇒ Categorias mostra mensagem de erro e "Tentar novamente"; ao tocar, lista as 2 categorias.
-  - `E2ETestSupport.kt` concentra o helper que monta a Activity com o fake e o `waitUntil` do Splash; o `FakeDecisionDataSource`/`TestData` de `src/test` são compartilhados com `androidTest` via `sourceSets["androidTest"].java.srcDir("src/test/java")` restrito a esses dois arquivos (ou movidos para `src/sharedTest`).
-  - Run (emulador/dispositivo ligado): `./gradlew connectedDebugAndroidTest`. Expected: 5 testes passam. Se a UI ainda não existir, marcar este step como **pendente** (não pular silenciosamente) e registrá-lo no plano de UI.
+  - `E2ETestSupport.kt` concentra o helper que monta o app com o fake; `FakeDecisionDataSource`/`TestData` ficam em `src/sharedTest`.
+  - Run (emulador/dispositivo ligado): `./gradlew connectedDebugAndroidTest`.
 - [ ] **Step 4: Documentação final (PR 4).** A documentação de build/testes (PR 1) e de motores/dados (PRs 2 e 3) já foi atualizada junto com cada PR. Aqui: `README.md` ganha a estrutura de pacotes; `AGENTS.md` "Estado atual" passa a dizer "domínio, dados e ViewModels prontos; falta UI/navegação".
 - [ ] **Step 5: Commit** — `git commit -m "docs: README e AGENTS após camada de ViewModels"`.
 

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -83,7 +84,8 @@ class AvaliacaoScreenTest {
             if (p.id in selecionados) rule.onNodeWithTag(tag).assertExists()
             else rule.onNodeWithTag(tag).assertDoesNotExist()
         }
-        rule.onNodeWithText("4.575 pontos").assertIsDisplayed()
+        // IdeaPad 1 e Vivobook Go 15 têm a mesma pontuação.
+        rule.onAllNodesWithText("4.575 pontos").assertCountEquals(2)
     }
 
     @Test
@@ -130,7 +132,7 @@ class AvaliacaoScreenTest {
             rule.onNodeWithTag("valor_${p.id}").performScrollTo().performTextReplacement(it)
         }
         assertTrue(c.valores.isEmpty())
-        rule.onNodeWithText("4.575 pontos").assertExists()
+        rule.onAllNodesWithText("4.575 pontos").assertCountEquals(2)
     }
 
     @Test

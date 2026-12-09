@@ -20,7 +20,8 @@ object Formatadores {
         if (!valor.isFinite()) return TRACO
         val numero = limpar(formato("#,##0.##").format(valor))
         return when {
-            unidade == "R$" -> "R$ $numero"
+            // Dinheiro: sem casas quando inteiro, sempre duas quando há centavos.
+            unidade == "R$" -> "R$ " + limpar(formato("#,##0.00").format(valor)).removeSuffix(",00")
             unidade.startsWith("nota") -> "$numero/10"
             unidade.isBlank() -> numero
             else -> "$numero $unidade"
@@ -35,6 +36,10 @@ object Formatadores {
 
     fun indice(valor: Double): String =
         if (valor.isFinite()) limpar(formato("0.00").format(valor)) else TRACO
+
+    /** Quatro casas, para os valores pequenos das matrizes do TOPSIS. */
+    fun decimal4(valor: Double): String =
+        if (valor.isFinite()) limpar(formato("0.0000").format(valor)) else TRACO
 
     fun razaoConsistencia(rc: Double): String = indice(rc)
 }

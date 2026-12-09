@@ -4,9 +4,9 @@ Guia para agentes de IA que trabalham neste repositório.
 
 ## Estado atual
 
-Projeto Android criado (Gradle + Compose, `applicationId`/pacote `br.ufu.sistemaavaliacao`, `minSdk 24`, AGP 9.3, Kotlin 2.2, Java 11). O build funciona sem `google-services.json` (o plugin `google-services` só é aplicado se o arquivo existir; o Firestore, porém, exige o arquivo), as dependências de teste (`kotlinx-coroutines-test`, Turbine) já estão no projeto e a pasta é `data/`. **Domínio, dados e ViewModels estão prontos e testados**: integração com o **Cloud Firestore**, modelos (`data/model`), repositórios (`data/repository`, com a interface `DecisionDataSource` e fake nos testes), seeder (`data/remote/FirestoreSeeder`), domínio (`AhpEngine`, `MatrizComparacao`, `TipoCriterio`, `TopsisEngine`, `RankingBuilder`, `MatrizDecisao`) e ViewModels (`UiState`, `CategoryViewModel`, `ProductDetailViewModel`, `DecisionViewModel`). O domínio foi conferido como Kotlin puro. Em `ui/` já existem o tema roxo/Inter, componentes base, `CompareAiApp` com as rotas e a Splash, além dos helpers de apresentação testados na JVM (`ui/matriz/EscalaSaaty`, `ui/formatacao/Formatadores`, `passoDoCriterio` e `domain/ahp/DiagnosticoInconsistencia`). **Telas Categorias, Seleção, Matriz AHP e Avaliação prontas** (`ui/categorias`, `ui/selecao`, `ui/matriz`, `ui/avaliacao`), com o grafo aninhado `decisao/{categoriaId}` em `ui/decisao` (`grafoDecisao`, `SessaoGuard`, `DecisionViewModel` escopado ao grafo, Snackbar de `mensagens`); a rota `resumo` é só um placeholder até a tela real.
+Projeto Android criado (Gradle + Compose, `applicationId`/pacote `br.ufu.sistemaavaliacao`, `minSdk 24`, AGP 9.3, Kotlin 2.2, Java 11). O build funciona sem `google-services.json` (o plugin `google-services` só é aplicado se o arquivo existir; o Firestore, porém, exige o arquivo), as dependências de teste (`kotlinx-coroutines-test`, Turbine) já estão no projeto e a pasta é `data/`. **Domínio, dados e ViewModels estão prontos e testados**: integração com o **Cloud Firestore**, modelos (`data/model`), repositórios (`data/repository`, com a interface `DecisionDataSource` e fake nos testes), seeder (`data/remote/FirestoreSeeder`), domínio (`AhpEngine`, `MatrizComparacao`, `TipoCriterio`, `TopsisEngine`, `RankingBuilder`, `MatrizDecisao`) e ViewModels (`UiState`, `CategoryViewModel`, `ProductDetailViewModel`, `DecisionViewModel`). O domínio foi conferido como Kotlin puro. Em `ui/` já existem o tema roxo/Inter, componentes base, `CompareAiApp` com as rotas e a Splash, além dos helpers de apresentação testados na JVM (`ui/matriz/EscalaSaaty`, `ui/formatacao/Formatadores`, `passoDoCriterio` e `domain/ahp/DiagnosticoInconsistencia`). **O fluxo completo está pronto**: telas Categorias, Seleção, Matriz AHP, Avaliação, Resumo, Ranking, Detalhes da análise e Nova avaliação (`ui/categorias`, `ui/selecao`, `ui/matriz`, `ui/avaliacao`, `ui/resumo`, `ui/ranking`), com o grafo aninhado `decisao/{categoriaId}` em `ui/decisao` (`grafoDecisao`, `SessaoGuard`, `DecisionViewModel` escopado ao grafo, Snackbar de `mensagens`). Há testes de tela e 5 testes E2E (`app/src/androidTest/.../e2e/`, com dados falsos).
 
-**Falta:** telas (Resumo, Ranking) e o restante da navegação do grafo. **Task 10:** Step 3 (conferência manual com Firebase) concluído em 05/12/2026 no emulador: logs `FIREBASE_VALIDACAO` com 2 categorias e 6 produtos cada. **Pendente:** Step 3b (testes E2E em `app/src/androidTest/`, dependem da UI); registrar no plano de UI. O roteiro está em `docs/roadmap/plano-implementacao.md` (leia antes de codar; atualize esta seção ao concluir cada etapa).
+**Falta:** apenas o acabamento visual com o design final. **Verificação:** o Step 3b da Task 10 do `plano-implementacao.md` (E2E) foi substituído pela Task 9 do `plano-ui.md`; em 09/12/2026 o `connectedDebugAndroidTest` passou no emulador (70 testes) e o fluxo foi conferido à mão com o Firebase real para Notebooks e Smartphones. **Pendente:** conferir a primeira execução com o banco vazio (seeder gravando), o que exigiria apagar dados do Firestore compartilhado. Os roteiros estão em `docs/roadmap/plano-implementacao.md` (domínio, dados e ViewModels) e `docs/roadmap/plano-ui.md` (UI); leia antes de codar e atualize esta seção ao concluir cada etapa.
 
 Comandos (Linux/macOS; no Windows use `gradlew.bat`):
 
@@ -14,7 +14,8 @@ Comandos (Linux/macOS; no Windows use `gradlew.bat`):
 ./gradlew assembleDebug                      # compila o app
 ./gradlew testDebugUnitTest                  # testes JVM
 ./gradlew testDebugUnitTest --tests "br.ufu.sistemaavaliacao.domain.ahp.AhpEngineTest"   # uma classe
-./gradlew connectedDebugAndroidTest          # testes instrumentados (precisa de emulador/dispositivo)
+./gradlew assembleDebugAndroidTest           # só compila os instrumentados (sem emulador)
+./gradlew connectedDebugAndroidTest          # testes de tela e E2E (precisa de emulador/dispositivo)
 ```
 
 Pré-requisitos locais: JDK 21 (o toolchain é resolvido pelo foojay), Android SDK (`local.properties` com `sdk.dir=...`, não versionado) e `app/google-services.json` do projeto Firebase (não versionado, peça ao líder). Sem esse arquivo o app compila e os testes JVM rodam, mas não acessa o Firestore.
@@ -28,7 +29,8 @@ Documentos de referência em `docs/` (português; leia antes de decidir escopo o
 - `docs/ProjetoDisciplina_PDM20262v2.md`: enunciado oficial (escopo, requisitos, telas, categorias, cronograma).
 - `docs/ProjetoDisciplina_PDM20262_AHP+TOPSIS.md`: fórmulas passo a passo, simulação numérica 5×8 (caso de teste) e implementação de referência em Kotlin.
 - `docs/latex/main.tex`: relatório da Fase 1 (RF01–RF10, RNF01–RNF07, arquitetura, ViewModels, navegação, protótipo e paleta, cronograma). Imagens ao lado: diagramas `01…03`, ER `diagrama_relacionamentos.png` e telas `proto_*.png`. Os SVG editáveis dos diagramas estão em `docs/diagramas/`.
-- `docs/roadmap/plano-implementacao.md`: plano de implementação.
+- `docs/roadmap/plano-implementacao.md`: plano de implementação (domínio, dados e ViewModels).
+- `docs/roadmap/plano-ui.md`: plano da interface (telas, navegação e testes E2E).
 
 Se o relatório e o código divergirem, **vale o código** (o `main.tex` §5–§7 descreve um JSON embutido e critérios que o seeder não usa mais).
 
@@ -54,7 +56,7 @@ Navegação (`NavHost`, Navigation Compose): Splash (2 s, não entra no históri
 - **Testes junto com o código:** toda classe ou função de lógica nova (motores, ViewModels, repositórios, mapeamentos) é entregue com seus testes no mesmo commit e PR, sem deixar para depois. Priorize TDD nos motores: escreva o teste, veja falhar, depois implemente.
   - Domínio (`AhpEngine`, `TopsisEngine`): JUnit na JVM, usando a simulação 5×8 de `docs/` como caso de referência, mais bordas (coluna zerada, d+ + d− = 0, RC > 0,10, matriz não recíproca).
   - ViewModels: `kotlinx-coroutines-test` + Turbine, com fake de `DecisionDataSource` e dispatcher injetado. Não use o Firestore real.
-  - Telas Compose: `createComposeRule()` com estado fixo, uma tela por vez. Quando o fluxo principal existir, adicione um E2E com `createAndroidComposeRule<MainActivity>()` e data source falso.
+  - Telas Compose: `createComposeRule()` com estado fixo, uma tela por vez. E2E em `app/src/androidTest/.../e2e/`, com `createComposeRule()` montando `CompareAiApp(fonteFake, splashMs = 0)` (helper `abrirApp` em `E2ETestSupport`), sem Firestore.
   - Antes de commitar, rode `./gradlew testDebugUnitTest`. Se um teste falhar, corrija o código ou o teste; nunca remova ou ignore o teste para passar.
   
 ## Regras de domínio que o código precisa respeitar

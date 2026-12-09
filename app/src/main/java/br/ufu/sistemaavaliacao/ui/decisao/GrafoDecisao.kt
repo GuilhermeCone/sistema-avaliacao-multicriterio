@@ -4,10 +4,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,10 +24,18 @@ import androidx.navigation.navArgument
 import br.ufu.sistemaavaliacao.data.repository.DecisionDataSource
 import br.ufu.sistemaavaliacao.ui.Rotas
 import br.ufu.sistemaavaliacao.ui.avaliacao.AvaliacaoScreen
+import br.ufu.sistemaavaliacao.ui.componentes.EstadoCarregando
+import br.ufu.sistemaavaliacao.ui.componentes.EstadoErro
 import br.ufu.sistemaavaliacao.ui.fabricaDecision
 import br.ufu.sistemaavaliacao.ui.matriz.MatrizAhpScreen
+import br.ufu.sistemaavaliacao.ui.ranking.DetalhesAnaliseScreen
+import br.ufu.sistemaavaliacao.ui.ranking.RankingScreen
+import br.ufu.sistemaavaliacao.ui.resumo.ResumoScreen
 import br.ufu.sistemaavaliacao.ui.selecao.SelecaoScreen
 import br.ufu.sistemaavaliacao.viewmodel.DecisionViewModel
+import br.ufu.sistemaavaliacao.viewmodel.ResultadoDecisao
+import br.ufu.sistemaavaliacao.viewmodel.UiState
+import kotlinx.coroutines.flow.first
 
 private const val ARG_CATEGORIA = "categoriaId"
 
@@ -91,14 +101,103 @@ fun NavGraphBuilder.grafoDecisao(navController: NavHostController, fonte: Decisi
                 }
             }
         }
-        // Placeholder até a Task 8: sem destino registrado o navigate(RESUMO) quebraria.
         composable(Rotas.RESUMO) { entrada ->
-            TelaDoGrafo(navController, entrada, fonte) { _, _ -> Text("Resumo") }
+            TelaDoGrafo(navController, entrada, fonte) { vm, categoriaId ->
+                val sessao by vm.sessao.collectAsStateWithLifecycle()
+                val resultado by vm.resultado.collectAsStateWithLifecycle()
+                // Só o clique arma a navegação: voltar do Ranking com Success não navega sozinho.
+                var aguardando by rememberSaveable { mutableStateOf(false) }
+                LaunchedEffect(aguardando) {
+                    if (!aguardando) return@LaunchedEffect
+                    // Após morte do processo, `aguardando` é restaurado mas o cálculo se perdeu.
+                    if (vm.resultado.value is UiState.Idle) {
+                        aguardando = false
+                        return@LaunchedEffect
+                    }
+                    // Lê o StateFlow, não o estado composto, que pode estar um quadro atrasado.
+                    val fim = vm.resultado.first { it is UiState.Success || it is UiState.Error }
+                    aguardando = false
+                    if (fim is UiState.Success) navController.navigate(Rotas.RANKING)
+                }
+                SessaoGuard(
+                    estado = sessao,
+                    onSemSessao = { voltarParaCategorias(navController) },
+                    onTentarNovamente = { categoriaId?.let(vm::iniciarSessao) }
+                ) { dados ->
+                    ResumoScreen(
+                        sessao = dados,
+                        resultado = resultado,
+                        aguardando = aguardando,
+                        onCalcular = {
+                            vm.processar()
+                            aguardando = true
+                        },
+                        onVoltar = { navController.popBackStack() }
+                    )
+                }
+            }
+        }
+        composable(Rotas.RANKING) { entrada ->
+            TelaDoGrafo(navController, entrada, fonte) { vm, categoriaId ->
+                ComResultado(navController, vm, categoriaId) { dados ->
+                    RankingScreen(
+                        resultado = dados,
+                        onDetalhes = { navController.navigate(Rotas.DETALHES) },
+                        onNovaAvaliacao = {
+                            vm.novaAvaliacao()
+                            navController.popBackStack(Rotas.CATEGORIAS, inclusive = false)
+                        },
+                        onVoltar = { navController.popBackStack() }
+                    )
+                }
+            }
+        }
+        composable(Rotas.DETALHES) { entrada ->
+            TelaDoGrafo(navController, entrada, fonte) { vm, categoriaId ->
+                ComResultado(navController, vm, categoriaId) { dados ->
+                    DetalhesAnaliseScreen(
+                        resultado = dados,
+                        onVoltar = { navController.popBackStack() }
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Conteúdo que depende do ranking calculado. Sem sessão volta a Categorias; sem resultado
+ * (Idle) volta ao Resumo, que não navega sozinho, portanto não há ciclo.
+ */
+@Composable
+private fun ComResultado(
+    navController: NavHostController,
+    vm: DecisionViewModel,
+    categoriaId: String?,
+    conteudo: @Composable (ResultadoDecisao) -> Unit
+) {
+    val sessao by vm.sessao.collectAsStateWithLifecycle()
+    val resultado by vm.resultado.collectAsStateWithLifecycle()
+    SessaoGuard(
+        estado = sessao,
+        onSemSessao = { voltarParaCategorias(navController) },
+        onTentarNovamente = { categoriaId?.let(vm::iniciarSessao) }
+    ) {
+        when (val atual = resultado) {
+            UiState.Idle -> {
+                LaunchedEffect(Unit) { navController.popBackStack(Rotas.RESUMO, inclusive = false) }
+                EstadoCarregando()
+            }
+            UiState.Loading -> EstadoCarregando()
+            is UiState.Error -> EstadoErro(atual.mensagem, vm::processar)
+            is UiState.Success -> conteudo(atual.dados)
         }
     }
 }
 
 private fun voltarParaCategorias(navController: NavHostController) {
+    // A tela que sai (p.ex. após "Nova avaliação") ainda pode chamar isto já em Categorias.
+    if (navController.currentDestination?.route == Rotas.CATEGORIAS) return
     if (!navController.popBackStack(Rotas.CATEGORIAS, inclusive = false)) {
         navController.navigate(Rotas.CATEGORIAS)
     }

@@ -229,7 +229,8 @@ private fun CartaoPesos(sessao: SessaoDecisao) {
                 )
                 LinearProgressIndicator(
                     progress = { peso.toFloat().coerceIn(0f, 1f) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    trackColor = MaterialTheme.colorScheme.surface
                 )
                 Text(
                     text = Formatadores.percentual(peso),
